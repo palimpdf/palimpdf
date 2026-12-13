@@ -1,0 +1,36 @@
+# Rust
+/target
+
+# Node
+node_modules/
+.pnpm-store/
+
+# Next.js
+apps/web/.next/
+apps/web/out/
+apps/web/next-env.d.ts
+*.tsbuildinfo
+
+# Generated wasm bindings (pnpm build:wasm)
+packages/pdf-wasm/pkg/
+
+# insta (pending snapshots)
+*.snap.new
+*.pending-snap
+
+# Playwright
+e2e/test-results/
+e2e/playwright-report/
+e2e/blob-report/
+
+# Env / OS / editors
+.env*
+!.env.example
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Local-only PDFs for manual testing (never commit private documents)
+/local-pdfs/

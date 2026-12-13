@@ -1,0 +1,8 @@
+packages:
+  - apps/*
+  - packages/*
+  - e2e
+
+# wasm-pack's npm package downloads its binary in a postinstall script.
+onlyBuiltDependencies:
+  - wasm-pack

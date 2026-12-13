@@ -1,0 +1,25 @@
+{
+  "name": "pdf-editor",
+  "private": true,
+  "description": "Private, in-browser PDF editor. Rust core compiled to WebAssembly, Next.js UI.",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build:wasm": "wasm-pack build crates/pdf-wasm --target web --release --out-dir ../../packages/pdf-wasm/pkg --out-name pdf_wasm",
+    "dev": "pnpm build:wasm && pnpm --filter @pdf-editor/web dev",
+    "build": "pnpm build:wasm && pnpm --filter @pdf-editor/web build",
+    "typecheck": "pnpm -r typecheck",
+    "test:rust": "cargo test --workspace",
+    "test:e2e": "pnpm --filter @pdf-editor/e2e test",
+    "check": "cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings && pnpm lint && pnpm build:wasm && pnpm typecheck && pnpm test:web",
+    "test:web": "pnpm --filter @pdf-editor/web test",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix"
+  },
+  "devDependencies": {
+    "oxlint": "^1.97.0",
+    "wasm-pack": "^0.15.1"
+  }
+}

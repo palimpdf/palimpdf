@@ -1,0 +1,3 @@
+{
+  "recommendations": ["rust-lang.rust-analyzer", "ms-playwright.playwright", "tamasfe.even-better-toml", "oxc.oxc-vscode"]
+}

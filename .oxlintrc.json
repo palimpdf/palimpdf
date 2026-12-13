@@ -1,0 +1,218 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "typescript",
+    "react",
+    "import",
+    "jsx-a11y",
+    "nextjs",
+    "vitest"
+  ],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "env": {
+    "browser": true,
+    "es2024": true
+  },
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/.next/**",
+    "**/out/**",
+    "target/**",
+    "packages/pdf-wasm/pkg/**",
+    "packages/pdf-wasm/types/**",
+    "e2e/playwright-report/**",
+    "e2e/test-results/**"
+  ],
+  "rules": {
+    "import/no-cycle": "error",
+    "react/react-in-jsx-scope": "off",
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "@pdf-editor/wasm",
+            "allowTypeImports": true,
+            "message": "Only workers/core.worker.ts talks to wasm. Use `core()` from @/lib/core."
+          },
+          {
+            "name": "pdfjs-dist",
+            "allowTypeImports": true,
+            "message": "pdf.js is loaded only inside features/viewer/lib/pdfjs.ts (dynamic import)."
+          }
+        ],
+        "patterns": [
+          {
+            "group": [
+              "@/features/*/**"
+            ],
+            "message": "Import a feature only via its public API: @/features/<name> (index.ts)."
+          },
+          {
+            "group": [
+              "@/store/*"
+            ],
+            "message": "Import the store only via @/store (index.ts re-exports what is public)."
+          }
+        ]
+      }
+    ],
+    "import/no-unassigned-import": [
+      "warn",
+      {
+        "allow": [
+          "**/*.css",
+          "@testing-library/jest-dom/vitest"
+        ]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "apps/web/workers/core.worker.ts"
+      ],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    },
+    {
+      "files": [
+        "apps/web/features/viewer/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@pdf-editor/wasm",
+                "allowTypeImports": true,
+                "message": "Only workers/core.worker.ts talks to wasm. Use `core()` from @/lib/core."
+              },
+              {
+                "name": "pdfjs-dist",
+                "allowTypeImports": true,
+                "message": "pdf.js is loaded only inside features/viewer/lib/pdfjs.ts (dynamic import)."
+              }
+            ],
+            "patterns": [
+              {
+                "group": [
+                  "@/features/*/**"
+                ],
+                "message": "Import a feature only via its public API: @/features/<name> (index.ts)."
+              },
+              {
+                "group": [
+                  "@/features/document",
+                  "@/features/editor"
+                ],
+                "message": "Dependency direction is editor → document → viewer. viewer must not import document or editor."
+              },
+              {
+                "group": [
+                  "@/store/*"
+                ],
+                "message": "Import the store only via @/store (index.ts re-exports what is public)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/web/features/document/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@pdf-editor/wasm",
+                "allowTypeImports": true,
+                "message": "Only workers/core.worker.ts talks to wasm. Use `core()` from @/lib/core."
+              },
+              {
+                "name": "pdfjs-dist",
+                "allowTypeImports": true,
+                "message": "pdf.js is loaded only inside features/viewer/lib/pdfjs.ts (dynamic import)."
+              }
+            ],
+            "patterns": [
+              {
+                "group": [
+                  "@/features/*/**"
+                ],
+                "message": "Import a feature only via its public API: @/features/<name> (index.ts)."
+              },
+              {
+                "group": [
+                  "@/features/editor"
+                ],
+                "message": "Dependency direction is editor → document → viewer. document must not import editor."
+              },
+              {
+                "group": [
+                  "@/store/*"
+                ],
+                "message": "Import the store only via @/store (index.ts re-exports what is public)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/web/features/viewer/lib/pdfjs.ts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/features/*/**"
+                ],
+                "message": "Import a feature only via its public API: @/features/<name> (index.ts)."
+              },
+              {
+                "group": [
+                  "@/features/document",
+                  "@/features/editor"
+                ],
+                "message": "Dependency direction is editor → document → viewer. viewer must not import document or editor."
+              },
+              {
+                "group": [
+                  "@/store/*"
+                ],
+                "message": "Import the store only via @/store (index.ts re-exports what is public)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "**/*.test.ts",
+        "**/*.test.tsx",
+        "**/*.spec.ts",
+        "e2e/**",
+        "apps/web/test/**"
+      ],
+      "rules": {
+        "typescript/no-non-null-assertion": "off",
+        "vitest/require-mock-type-parameters": "off"
+      }
+    }
+  ]
+}

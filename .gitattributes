@@ -1,0 +1,4 @@
+# Keep LF everywhere (Windows dev + Linux CI).
+* text=auto eol=lf
+*.pdf binary
+*.wasm binary

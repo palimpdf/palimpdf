@@ -1,0 +1,22 @@
+[package]
+name = "pdf-core"
+description = "Platform-independent PDF model and editing logic. Knows nothing about the browser."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+lopdf.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+# Generates TypeScript types from the model on `cargo test` (see .cargo/config.toml).
+ts-rs = "12"
+# Snapshot tests of extraction results per fixture (tests/snapshots/*.snap).
+insta = { version = "1.49", features = ["json"] }

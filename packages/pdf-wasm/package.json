@@ -1,0 +1,21 @@
+{
+  "name": "@pdf-editor/wasm",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Generated wasm-bindgen output of crates/pdf-wasm (./pkg, run `pnpm build:wasm`) and TypeScript types generated from pdf-core by ts-rs (./types, run `cargo test`).",
+  "type": "module",
+  "types": "./pkg/pdf_wasm.d.ts",
+  "exports": {
+    ".": {
+      "types": "./pkg/pdf_wasm.d.ts",
+      "default": "./pkg/pdf_wasm.js"
+    },
+    "./types": {
+      "types": "./types/core.ts"
+    }
+  },
+  "files": [
+    "pkg",
+    "types"
+  ]
+}

@@ -1,0 +1,15 @@
+---
+source: crates/pdf-core/tests/fixtures.rs
+expression: "(doc.info(), pages)"
+---
+[
+  {
+    "version": "1.7",
+    "pageCount": 1,
+    "producer": "pdf-editor test fixture",
+    "sizeBytes": 703
+  },
+  [
+    []
+  ]
+]

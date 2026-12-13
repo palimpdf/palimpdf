@@ -1,0 +1,28 @@
+[workspace]
+resolver = "3"
+members = ["crates/pdf-core", "crates/pdf-wasm"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+repository = "https://github.com/palimpdf/palimpdf"
+
+[workspace.dependencies]
+pdf-core = { path = "crates/pdf-core" }
+# No default features: `rayon` (threads) and `chrono-clock` don't belong in a wasm build.
+lopdf = { version = "0.48", default-features = false }
+serde = { version = "1", features = ["derive"] }
+thiserror = "2"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+# Smaller .wasm output.
+opt-level = "s"
+lto = true
+codegen-units = 1
