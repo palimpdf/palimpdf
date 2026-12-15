@@ -90,14 +90,19 @@ fn edits_are_not_implemented_yet() {
     );
 }
 
-/// Snapshot of info + elements of every page, for every fixture.
+/// Snapshot of info + (elements, text runs) of every page, for every fixture.
 #[test]
 fn extraction_snapshots() {
     for path in fixture_paths() {
         let doc = Document::open(std::fs::read(&path).unwrap())
             .unwrap_or_else(|e| panic!("{}: {e}", path.display()));
         let pages: Vec<_> = (0..doc.page_count())
-            .map(|p| extract::page_elements(&doc, p).unwrap())
+            .map(|p| {
+                (
+                    extract::page_elements(&doc, p).unwrap(),
+                    extract::page_text_runs(&doc, p).unwrap(),
+                )
+            })
             .collect();
         let name = path.file_stem().unwrap().to_string_lossy().into_owned();
         insta::assert_json_snapshot!(name, (doc.info(), pages));

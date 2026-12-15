@@ -34,11 +34,11 @@ document    content      extract     edit     write
 | Module | Responsibility | Status |
 |--------|---------------|--------|
 | `document` | Open bytes, keep originals, page ids, page content, resources | ✅ |
-| `content::ops` | Raw lopdf operations → typed `Op` (unknown → `Op::Other`, never fail) | `q Q cm Do` |
-| `content::state` | `Matrix` (multiply, inverse), graphics-state stack (`q`/`Q`/`cm`) | ✅ CTM |
-| `content` | `interpret(ops) → Event`s with positions resolved (+ op index) | images; text TODO |
+| `content::ops` | Raw lopdf operations → typed `Op` (unknown → `Op::Other`, never fail) | `q Q cm Do`, text operators (task 03) |
+| `content::state` | `Matrix` (multiply, inverse), graphics + text state stack, text object (`Tm`/`Tlm`), text rendering matrix | ✅ CTM, text (task 03) |
+| `content` | `interpret(ops) → Event`s with positions resolved (+ op index) | images; text start positions (no glyph advance until task 04) |
 | `fonts` | Encodings, `/ToUnicode`, widths, later embedding | TODO |
-| `extract` | Events → `PageElement`s (text blocks, images with bbox) | images ✅ |
+| `extract` | Events → `PageElement`s (text blocks, images with bbox); `page_text_runs` for inspection | images ✅, text runs ✅, text blocks TODO |
 | `edit` | Apply `Edit`s on top of the original | `TransformImage` (task 02); text TODO |
 | `write` | Serialize (later: incremental save) | full rewrite |
 | `model` / `error` | Types shared with JS; `PdfError` with stable codes | ✅ |

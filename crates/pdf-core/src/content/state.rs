@@ -1,4 +1,5 @@
-//! Graphics state: the current transformation matrix (CTM) and the `q`/`Q` stack.
+//! Graphics state: the current transformation matrix (CTM), the text state and the
+//! `q`/`Q` stack — plus the text object (`BT`…`ET`) with its text and line matrices.
 
 use crate::Rect;
 
@@ -109,10 +110,45 @@ impl Default for Matrix {
     }
 }
 
-/// Graphics state relevant to us so far. Grows with the interpreter (clip, text state…).
-#[derive(Debug, Clone, Copy, Default, PartialEq)]
+/// Text state parameters (ISO 32000-1, §9.3). They belong to the graphics state,
+/// so `q`/`Q` save and restore them too.
+#[derive(Debug, Clone, PartialEq)]
+pub struct TextState {
+    /// Font resource name from `Tf` (e.g. `"F1"`), `None` until the first `Tf`.
+    pub font: Option<String>,
+    /// Font size from `Tf`.
+    pub font_size: f64,
+    /// `Tc`
+    pub char_spacing: f64,
+    /// `Tw`
+    pub word_spacing: f64,
+    /// `Tz` as a factor: 1.0 = 100 %.
+    pub horizontal_scaling: f64,
+    /// `TL`
+    pub leading: f64,
+    /// `Ts`
+    pub rise: f64,
+}
+
+impl Default for TextState {
+    fn default() -> Self {
+        Self {
+            font: None,
+            font_size: 0.0,
+            char_spacing: 0.0,
+            word_spacing: 0.0,
+            horizontal_scaling: 1.0,
+            leading: 0.0,
+            rise: 0.0,
+        }
+    }
+}
+
+/// Graphics state relevant to us so far. Grows with the interpreter (clip, colours…).
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct GraphicsState {
     pub ctm: Matrix,
+    pub text: TextState,
 }
 
 #[derive(Debug, Default)]
@@ -124,7 +160,7 @@ pub struct GraphicsStateStack {
 impl GraphicsStateStack {
     /// `q`
     pub fn save(&mut self) {
-        self.saved.push(self.current);
+        self.saved.push(self.current.clone());
     }
 
     /// `Q` — an unbalanced `Q` is ignored (seen in real files).
@@ -142,6 +178,83 @@ impl GraphicsStateStack {
     pub fn ctm(&self) -> Matrix {
         self.current.ctm
     }
+
+    pub fn text(&self) -> &TextState {
+        &self.current.text
+    }
+
+    pub fn text_mut(&mut self) -> &mut TextState {
+        &mut self.current.text
+    }
+}
+
+/// A text object (`BT` … `ET`): where the next glyph goes.
+///
+/// - `tm`  — text matrix: the current text position (and orientation)
+/// - `tlm` — text line matrix: the start of the current line; `Td`/`T*` move it
+///   and reset `tm` to it
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct TextObject {
+    pub tm: Matrix,
+    pub tlm: Matrix,
+}
+
+impl Default for TextObject {
+    /// `BT` starts with both matrices at identity.
+    fn default() -> Self {
+        Self {
+            tm: Matrix::IDENTITY,
+            tlm: Matrix::IDENTITY,
+        }
+    }
+}
+
+impl TextObject {
+    /// `tx ty Td`: start a new line, offset from the start of the current line.
+    ///
+    /// The offset is in text space, so it goes *in front* of the line matrix
+    /// (same order as `cm`): a scaled `Tm` scales the move too.
+    pub fn move_line(&mut self, tx: f64, ty: f64) {
+        let shift: Matrix = Matrix::new(1.0, 0.0, 0.0, 1.0, tx, ty);
+        self.tlm = shift.multiply(&self.tlm);
+        self.tm = self.tlm;
+    }
+
+    /// `T*`: start the next line, `leading` below the current one
+    /// (y grows upwards in PDF, so "below" is negative).
+    pub fn next_line(&mut self, leading: f64) {
+        self.move_line(0.0, -leading);
+    }
+
+    /// `Tm`: set both matrices.
+    pub fn set_matrix(&mut self, m: Matrix) {
+        self.tm = m;
+        self.tlm = m;
+    }
+}
+
+/// Text rendering matrix (ISO 32000-1, §9.4.4): maps glyph space at the current text
+/// position to the page. Its origin `(e, f)` is where the next glyph's baseline starts;
+/// its vertical scale is the font size as it appears on the page.
+///
+/// ```text
+/// Trm = [ size·scaling  0     ]
+///       [ 0             size  ]  ×  Tm  ×  CTM
+///       [ 0             rise  ]
+/// ```
+///
+/// Read right to left as "what happens to a glyph": sized by the font, placed by the
+/// text matrix, then moved/scaled with the rest of the page by the CTM.
+pub fn rendering_matrix(text: &TextState, tm: Matrix, ctm: Matrix) -> Matrix {
+    let size: Matrix = Matrix::new(
+        text.font_size * text.horizontal_scaling,
+        0.0,
+        0.0,
+        text.font_size,
+        0.0,
+        text.rise,
+    );
+    size.multiply(&tm).multiply(&ctm)
 }
 
 #[cfg(test)]
@@ -211,5 +324,76 @@ mod tests {
                 height: 150.0
             }
         );
+    }
+
+    // TASK 03 — step 2
+    #[test]
+    fn td_moves_relative_to_the_start_of_the_line() {
+        let mut t = TextObject::default();
+        t.move_line(72.0, 750.0);
+        t.move_line(0.0, -40.0);
+        assert_eq!(t.tlm, Matrix::new(1.0, 0.0, 0.0, 1.0, 72.0, 710.0));
+        assert_eq!(t.tm, t.tlm);
+    }
+
+    // TASK 03 — step 2
+    #[test]
+    fn td_follows_a_scaled_text_matrix() {
+        // Tm scales text space ×2, so `Td 10 0` moves 20 units on the page.
+        let mut t = TextObject::default();
+        t.set_matrix(Matrix::new(2.0, 0.0, 0.0, 2.0, 100.0, 100.0));
+        t.move_line(10.0, 0.0);
+        assert_eq!(t.tm, Matrix::new(2.0, 0.0, 0.0, 2.0, 120.0, 100.0));
+    }
+
+    // TASK 03 — step 2
+    #[test]
+    fn next_line_moves_down_by_the_leading() {
+        let mut t = TextObject::default();
+        t.move_line(72.0, 700.0);
+        t.next_line(14.0);
+        t.next_line(14.0);
+        assert_eq!(t.tm, Matrix::new(1.0, 0.0, 0.0, 1.0, 72.0, 672.0));
+    }
+
+    // TASK 03 — step 3
+    #[test]
+    fn rendering_matrix_puts_text_at_the_text_position() {
+        let text = TextState {
+            font_size: 12.0,
+            ..TextState::default()
+        };
+        let tm = Matrix::new(1.0, 0.0, 0.0, 1.0, 72.0, 710.0);
+        assert_eq!(
+            rendering_matrix(&text, tm, Matrix::IDENTITY),
+            Matrix::new(12.0, 0.0, 0.0, 12.0, 72.0, 710.0)
+        );
+    }
+
+    // TASK 03 — step 3
+    #[test]
+    fn rendering_matrix_applies_scaling_rise_and_ctm() {
+        let text = TextState {
+            font_size: 10.0,
+            horizontal_scaling: 1.5,
+            rise: 3.0,
+            ..TextState::default()
+        };
+        let tm = Matrix::new(1.0, 0.0, 0.0, 1.0, 50.0, 100.0);
+        let ctm = Matrix::new(2.0, 0.0, 0.0, 2.0, 0.0, 0.0);
+        assert_eq!(
+            rendering_matrix(&text, tm, ctm),
+            Matrix::new(30.0, 0.0, 0.0, 20.0, 100.0, 206.0)
+        );
+    }
+
+    #[test]
+    fn q_and_q_save_and_restore_the_text_state() {
+        let mut gs = GraphicsStateStack::default();
+        gs.text_mut().font_size = 12.0;
+        gs.save();
+        gs.text_mut().font_size = 30.0;
+        gs.restore();
+        assert_eq!(gs.text().font_size, 12.0);
     }
 }

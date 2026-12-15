@@ -10,6 +10,18 @@ expression: "(doc.info(), pages)"
     "sizeBytes": 703
   },
   [
-    []
+    [
+      [],
+      [
+        {
+          "opIndex": 3,
+          "font": "F1",
+          "x": 72.0,
+          "y": 760.0,
+          "size": 24.0,
+          "raw": "Hello, PDF editor!"
+        }
+      ]
+    ]
   ]
 ]

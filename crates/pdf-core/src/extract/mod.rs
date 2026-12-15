@@ -1,9 +1,11 @@
 //! Stage 3 — **extract**. Interpreter events → selectable [`PageElement`]s.
 //!
-//! Implemented: images drawn directly in the page content.
-//! TODO: text blocks (needs `content` text state + `fonts`), images inside Form XObjects.
+//! Implemented: images drawn directly in the page content; raw text runs (debug).
+//! TODO: text blocks as `PageElement::Text` (needs `fonts` for text + widths),
+//! images inside Form XObjects.
 
 use lopdf::Object;
+use serde::Serialize;
 
 use crate::content::{self, Event, Matrix};
 use crate::{Document, PageElement, PdfError};
@@ -53,10 +55,59 @@ pub(crate) fn page_images(doc: &Document, page: usize) -> Result<Vec<ImageHit>, 
                     hits.push(ImageHit { op_index, ctm });
                 }
             }
+            Event::Text { .. } => {}
         }
     }
 
     Ok(hits)
+}
+
+/// One text show operator as found on the page. A debugging/inspection view of what
+/// the interpreter sees — the editor will work with text blocks (task 05) instead.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TextRun {
+    /// Index of the show operator in the page's operation list.
+    pub op_index: usize,
+    /// Font resource name, e.g. `"F1"`.
+    pub font: Option<String>,
+    /// Where the baseline starts, in page space (points).
+    pub x: f64,
+    pub y: f64,
+    /// Font size as it appears on the page (after `Tm` and `cm` scaling).
+    pub size: f64,
+    /// Glyph codes as Latin-1 text — correct only for simple fonts. Task 04 decodes properly.
+    pub raw: String,
+}
+
+/// All text show operators on a page, in drawing order.
+pub fn page_text_runs(doc: &Document, page: usize) -> Result<Vec<TextRun>, PdfError> {
+    let ops = content::ops::from_operations(&doc.page_operations(page)?);
+    let runs = content::interpret(&ops)
+        .into_iter()
+        .filter_map(|event| match event {
+            Event::Text {
+                font,
+                matrix,
+                bytes,
+                op_index,
+            } => Some(TextRun {
+                op_index,
+                font,
+                x: round(matrix.e),
+                y: round(matrix.f),
+                size: round(matrix.c.hypot(matrix.d)),
+                raw: bytes.iter().map(|&b| b as char).collect(),
+            }),
+            Event::XObject { .. } => None,
+        })
+        .collect();
+    Ok(runs)
+}
+
+/// Round to 1/1000 pt so snapshots don't change because of float noise.
+fn round(v: f64) -> f64 {
+    (v * 1000.0).round() / 1000.0
 }
 
 /// Is `/Name` in the page's `/XObject` resources an image (vs. a form)?

@@ -1,0 +1,115 @@
+---
+source: crates/pdf-core/tests/fixtures.rs
+expression: "(doc.info(), pages)"
+---
+[
+  {
+    "version": "1.7",
+    "pageCount": 1,
+    "producer": "pdf-editor test fixture",
+    "sizeBytes": 1115
+  },
+  [
+    [
+      [],
+      [
+        {
+          "opIndex": 3,
+          "font": "F1",
+          "x": 72.0,
+          "y": 750.0,
+          "size": 24.0,
+          "raw": "Title"
+        },
+        {
+          "opIndex": 7,
+          "font": "F2",
+          "x": 72.0,
+          "y": 710.0,
+          "size": 12.0,
+          "raw": "First line"
+        },
+        {
+          "opIndex": 9,
+          "font": "F2",
+          "x": 72.0,
+          "y": 696.0,
+          "size": 12.0,
+          "raw": "Second line"
+        },
+        {
+          "opIndex": 10,
+          "font": "F2",
+          "x": 72.0,
+          "y": 682.0,
+          "size": 12.0,
+          "raw": "Third line"
+        },
+        {
+          "opIndex": 11,
+          "font": "F2",
+          "x": 72.0,
+          "y": 682.0,
+          "size": 12.0,
+          "raw": "Kerned"
+        },
+        {
+          "opIndex": 13,
+          "font": "F2",
+          "x": 72.0,
+          "y": 662.0,
+          "size": 12.0,
+          "raw": "After TD"
+        },
+        {
+          "opIndex": 15,
+          "font": "F2",
+          "x": 72.0,
+          "y": 642.0,
+          "size": 12.0,
+          "raw": "Leading 20"
+        },
+        {
+          "opIndex": 17,
+          "font": "F2",
+          "x": 300.0,
+          "y": 500.0,
+          "size": 12.0,
+          "raw": "Moved by Tm"
+        },
+        {
+          "opIndex": 18,
+          "font": "F2",
+          "x": 300.0,
+          "y": 480.0,
+          "size": 12.0,
+          "raw": "Spaced"
+        },
+        {
+          "opIndex": 20,
+          "font": "F2",
+          "x": 300.0,
+          "y": 480.0,
+          "size": 12.0,
+          "raw": "Outside BT, still drawn"
+        },
+        {
+          "opIndex": 28,
+          "font": "F1",
+          "x": 100.0,
+          "y": 206.0,
+          "size": 20.0,
+          "raw": "Scaled by cm"
+        },
+        {
+          "opIndex": 33,
+          "font": "F2",
+          "x": 72.0,
+          "y": 60.0,
+          "size": 12.0,
+          "raw": "After Q"
+        }
+      ]
+    ]
+  ]
+]

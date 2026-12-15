@@ -1,17 +1,44 @@
+# Dependency updates: one grouped PR per ecosystem per week.
+# Major versions of the framework/toolchain are NOT bumped by the bot — those are
+# deliberate migrations (read the changelog, adapt code, then upgrade by hand).
 version: 2
 updates:
-  - package-ecosystem: github-actions
-    directory: /
-    schedule:
-      interval: weekly
-  - package-ecosystem: cargo
-    directory: /
-    schedule:
-      interval: weekly
-  - package-ecosystem: npm
-    directory: /
-    schedule:
-      interval: weekly
-    groups:
-      next-react:
-        patterns: ["next", "react", "react-dom", "@types/react*"]
+    - package-ecosystem: github-actions
+      directory: /
+      schedule:
+          interval: weekly
+      groups:
+          github-actions:
+              patterns: ["*"]
+
+    - package-ecosystem: cargo
+      directory: /
+      schedule:
+          interval: weekly
+      groups:
+          cargo:
+              patterns: ["*"]
+
+    - package-ecosystem: npm
+      directory: /
+      schedule:
+          interval: weekly
+      groups:
+          npm:
+              patterns: ["*"]
+              update-types: ["minor", "patch"]
+      ignore:
+          - dependency-name: "next"
+            update-types: ["version-update:semver-major"]
+          - dependency-name: "react"
+            update-types: ["version-update:semver-major"]
+          - dependency-name: "react-dom"
+            update-types: ["version-update:semver-major"]
+          - dependency-name: "@types/react*"
+            update-types: ["version-update:semver-major"]
+          # TypeScript 7 (native compiler): upgrade once Next.js supports it.
+          - dependency-name: "typescript"
+            update-types: ["version-update:semver-major"]
+          # Types must match the Node version we run (see engines in package.json and CI).
+          - dependency-name: "@types/node"
+            update-types: ["version-update:semver-major"]

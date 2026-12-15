@@ -10,7 +10,31 @@ expression: "(doc.info(), pages)"
     "sizeBytes": 885
   },
   [
-    [],
-    []
+    [
+      [],
+      [
+        {
+          "opIndex": 3,
+          "font": "F1",
+          "x": 72.0,
+          "y": 72.0,
+          "size": 12.0,
+          "raw": "geometry"
+        }
+      ]
+    ],
+    [
+      [],
+      [
+        {
+          "opIndex": 3,
+          "font": "F1",
+          "x": 72.0,
+          "y": 72.0,
+          "size": 12.0,
+          "raw": "geometry"
+        }
+      ]
+    ]
   ]
 ]

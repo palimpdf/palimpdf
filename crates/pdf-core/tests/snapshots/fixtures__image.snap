@@ -11,17 +11,29 @@ expression: "(doc.info(), pages)"
   },
   [
     [
-      {
-        "type": "image",
-        "id": "p0-img0",
-        "page": 0,
-        "bbox": {
-          "x": 50.0,
-          "y": 400.0,
-          "width": 200.0,
-          "height": 150.0
+      [
+        {
+          "type": "image",
+          "id": "p0-img0",
+          "page": 0,
+          "bbox": {
+            "x": 50.0,
+            "y": 400.0,
+            "width": 200.0,
+            "height": 150.0
+          }
         }
-      }
+      ],
+      [
+        {
+          "opIndex": 3,
+          "font": "F1",
+          "x": 72.0,
+          "y": 760.0,
+          "size": 18.0,
+          "raw": "Image fixture"
+        }
+      ]
     ]
   ]
 ]
