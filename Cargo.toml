@@ -14,6 +14,9 @@ pdf-core = { path = "crates/pdf-core" }
 lopdf = { version = "0.48", default-features = false }
 serde = { version = "1", features = ["derive"] }
 thiserror = "2"
+# Fallback font for new text: read glyphs/metrics, and cut it down to the glyphs used.
+ttf-parser = { version = "0.25", default-features = false, features = ["std"] }
+subsetter = { version = "0.2", default-features = false }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

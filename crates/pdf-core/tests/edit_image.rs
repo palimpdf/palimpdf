@@ -1,4 +1,4 @@
-//! TASK 02 — moving / scaling images, end to end:
+//! Moving / scaling images, end to end:
 //! open image.pdf → apply `TransformImage` → open the result → the image is where we asked.
 
 use pdf_core::{Document, Edit, PageElement, Rect, edit, extract};
@@ -24,8 +24,16 @@ fn move_to(element_id: &str, bbox: Rect) -> Edit {
 /// Bbox of the first image on page 0 of a PDF.
 fn image_bbox(pdf: &[u8]) -> Rect {
     let doc = Document::open(pdf.to_vec()).expect("output must be a valid PDF");
-    match extract::page_elements(&doc, 0).unwrap().as_slice() {
-        [PageElement::Image { bbox, .. }] => *bbox,
+    let elements = extract::page_elements(&doc, 0).unwrap();
+    let images: Vec<Rect> = elements
+        .iter()
+        .filter_map(|e| match e {
+            PageElement::Image { bbox, .. } => Some(*bbox),
+            PageElement::Text { .. } => None,
+        })
+        .collect();
+    match images.as_slice() {
+        [bbox] => *bbox,
         other => panic!("expected exactly one image, got {other:?}"),
     }
 }

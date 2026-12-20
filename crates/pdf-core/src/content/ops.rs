@@ -4,7 +4,7 @@
 use lopdf::Object;
 use lopdf::content::Operation;
 
-use super::state::Matrix;
+use super::state::{FillColor, Matrix};
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Op {
@@ -17,6 +17,8 @@ pub enum Op {
     Concat(Matrix),
     /// `/Name Do`
     DrawXObject(String),
+    /// `g`, `rg`, `k` — fill color (used by text); `cs`/`sc`/`scn` → [`FillColor::Other`]
+    SetFillColor(FillColor),
 
     // ── text object ─────────────────────────────────────────────────
     /// `BT` — begin a text object
@@ -104,12 +106,21 @@ impl Op {
                 },
                 _ => Op::Other(op.operator.clone()),
             },
+            "g" => numbers::<1>(&op.operands)
+                .map(|[g]| Op::SetFillColor(FillColor::Gray(g)))
+                .unwrap_or_else(|| Op::Other(op.operator.clone())),
+            "rg" => numbers::<3>(&op.operands)
+                .map(|rgb| Op::SetFillColor(FillColor::Rgb(rgb)))
+                .unwrap_or_else(|| Op::Other(op.operator.clone())),
+            "k" => numbers::<4>(&op.operands)
+                .map(|cmyk| Op::SetFillColor(FillColor::Cmyk(cmyk)))
+                .unwrap_or_else(|| Op::Other(op.operator.clone())),
+            "cs" | "sc" | "scn" => Op::SetFillColor(FillColor::Other),
             "Tc" => one_number(op, Op::SetCharSpacing),
             "Tw" => one_number(op, Op::SetWordSpacing),
             "Tz" => one_number(op, Op::SetHorizontalScaling),
             "Ts" => one_number(op, Op::SetTextRise),
 
-            // TASK 03 — step 1: `Td`, `TL`, `Tm` and `Tj` (see the tests at the bottom).
             "Td" => numbers::<2>(&op.operands)
                 .map(|[tx, ty]| Op::MoveText { tx, ty })
                 .unwrap_or_else(|| Op::Other(op.operator.clone())),
@@ -247,7 +258,6 @@ mod tests {
         assert_eq!(op("Ts", vec![3.into()]), Op::SetTextRise(3.0));
     }
 
-    // TASK 03 — step 1
     #[test]
     fn parses_td_and_tl() {
         assert_eq!(
@@ -260,7 +270,6 @@ mod tests {
         assert_eq!(op("TL", vec![14.into()]), Op::SetLeading(14.0));
     }
 
-    // TASK 03 — step 1
     #[test]
     fn parses_tm_and_tj() {
         let tm = vec![
@@ -281,7 +290,6 @@ mod tests {
         );
     }
 
-    // TASK 03 — step 1
     #[test]
     fn malformed_text_operators_are_kept_as_other() {
         assert_eq!(op("Td", vec![72.into()]), Op::Other("Td".into()));

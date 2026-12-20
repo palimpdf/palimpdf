@@ -1,0 +1,280 @@
+---
+source: crates/pdf-core/tests/fixtures.rs
+expression: "(doc.info(), pages)"
+---
+[
+  {
+    "version": "1.7",
+    "pageCount": 1,
+    "producer": "pdf-editor test fixture",
+    "sizeBytes": 2988
+  },
+  [
+    [
+      [
+        {
+          "type": "text",
+          "id": "p0-txt0",
+          "page": 0,
+          "bbox": {
+            "x": 72.0,
+            "y": 745.86,
+            "width": 113.0,
+            "height": 18.5
+          },
+          "text": "Zaąłźż next",
+          "fontSize": 20.0,
+          "spans": [
+            {
+              "text": "Zaąłźż next",
+              "fontName": "Helvetica",
+              "color": "#000000"
+            }
+          ],
+          "angle": 0.0,
+          "lines": [
+            {
+              "baseline": [
+                72.0,
+                750.0
+              ],
+              "width": 113.0,
+              "text": "Zaąłźż next"
+            }
+          ],
+          "align": "left",
+          "leading": 24.0,
+          "left": 72.0,
+          "width": 113.0,
+          "indent": 0.0
+        },
+        {
+          "type": "text",
+          "id": "p0-txt1",
+          "page": 0,
+          "bbox": {
+            "x": 72.0,
+            "y": 697.93,
+            "width": 30.75,
+            "height": 9.25
+          },
+          "text": "a ba b",
+          "fontSize": 10.0,
+          "spans": [
+            {
+              "text": "a ba b",
+              "fontName": "Helvetica",
+              "color": "#000000"
+            }
+          ],
+          "angle": 0.0,
+          "lines": [
+            {
+              "baseline": [
+                72.0,
+                700.0
+              ],
+              "width": 30.75,
+              "text": "a ba b"
+            }
+          ],
+          "align": "left",
+          "leading": 12.0,
+          "left": 72.0,
+          "width": 30.75,
+          "indent": 0.0
+        },
+        {
+          "type": "text",
+          "id": "p0-txt2",
+          "page": 0,
+          "bbox": {
+            "x": 72.0,
+            "y": 647.93,
+            "width": 22.79,
+            "height": 9.25
+          },
+          "text": "ŁąĆć",
+          "fontSize": 10.0,
+          "spans": [
+            {
+              "text": "ŁąĆć",
+              "fontName": "ArialMT",
+              "color": "#000000"
+            }
+          ],
+          "angle": 0.0,
+          "lines": [
+            {
+              "baseline": [
+                72.0,
+                650.0
+              ],
+              "width": 22.79,
+              "text": "ŁąĆć"
+            }
+          ],
+          "align": "left",
+          "leading": 12.0,
+          "left": 72.0,
+          "width": 22.79,
+          "indent": 0.0
+        },
+        {
+          "type": "text",
+          "id": "p0-txt3",
+          "page": 0,
+          "bbox": {
+            "x": 72.0,
+            "y": 597.64,
+            "width": 44.0,
+            "height": 11.64
+          },
+          "text": "Hifi 😀 �😀",
+          "fontSize": 10.0,
+          "spans": [
+            {
+              "text": "Hifi 😀 �😀",
+              "fontName": "DejaVuSans",
+              "color": "#000000"
+            }
+          ],
+          "angle": 0.0,
+          "lines": [
+            {
+              "baseline": [
+                72.0,
+                600.0
+              ],
+              "width": 44.0,
+              "text": "Hifi 😀 �😀"
+            }
+          ],
+          "align": "left",
+          "leading": 12.0,
+          "left": 72.0,
+          "width": 44.0,
+          "indent": 0.0
+        },
+        {
+          "type": "text",
+          "id": "p0-txt4",
+          "page": 0,
+          "bbox": {
+            "x": 72.0,
+            "y": 547.5,
+            "width": 15.0,
+            "height": 10.0
+          },
+          "text": "abc",
+          "fontSize": 10.0,
+          "spans": [
+            {
+              "text": "abc",
+              "fontName": null,
+              "color": "#000000"
+            }
+          ],
+          "angle": 0.0,
+          "lines": [
+            {
+              "baseline": [
+                72.0,
+                550.0
+              ],
+              "width": 15.0,
+              "text": "abc"
+            }
+          ],
+          "align": "left",
+          "leading": 12.0,
+          "left": 72.0,
+          "width": 15.0,
+          "indent": 0.0
+        }
+      ],
+      [
+        {
+          "opIndex": 3,
+          "font": "F1",
+          "x": 72.0,
+          "y": 750.0,
+          "endX": 145.0,
+          "endY": 750.0,
+          "size": 20.0,
+          "text": "Zaąłźż "
+        },
+        {
+          "opIndex": 4,
+          "font": "F1",
+          "x": 145.0,
+          "y": 750.0,
+          "endX": 185.0,
+          "endY": 750.0,
+          "size": 20.0,
+          "text": "next"
+        },
+        {
+          "opIndex": 11,
+          "font": "F1",
+          "x": 72.0,
+          "y": 700.0,
+          "endX": 92.5,
+          "endY": 700.0,
+          "size": 10.0,
+          "text": "a b"
+        },
+        {
+          "opIndex": 13,
+          "font": "F1",
+          "x": 92.5,
+          "y": 700.0,
+          "endX": 102.75,
+          "endY": 700.0,
+          "size": 10.0,
+          "text": "a b"
+        },
+        {
+          "opIndex": 21,
+          "font": "F2",
+          "x": 72.0,
+          "y": 650.0,
+          "endX": 94.79,
+          "endY": 650.0,
+          "size": 10.0,
+          "text": "ŁąĆć"
+        },
+        {
+          "opIndex": 27,
+          "font": "F3",
+          "x": 72.0,
+          "y": 600.0,
+          "endX": 85.0,
+          "endY": 600.0,
+          "size": 10.0,
+          "text": "Hi"
+        },
+        {
+          "opIndex": 28,
+          "font": "F3",
+          "x": 85.0,
+          "y": 600.0,
+          "endX": 116.0,
+          "endY": 600.0,
+          "size": 10.0,
+          "text": "fi😀 �😀"
+        },
+        {
+          "opIndex": 33,
+          "font": "F9",
+          "x": 72.0,
+          "y": 550.0,
+          "endX": 87.0,
+          "endY": 550.0,
+          "size": 10.0,
+          "text": "abc"
+        }
+      ]
+    ]
+  ]
+]

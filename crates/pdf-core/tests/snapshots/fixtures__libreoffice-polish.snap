@@ -1,0 +1,102 @@
+---
+source: crates/pdf-core/tests/fixtures.rs
+expression: "(doc.info(), pages)"
+---
+[
+  {
+    "version": "1.7",
+    "pageCount": 1,
+    "producer": "LibreOffice 24.2",
+    "sizeBytes": 13113
+  },
+  [
+    [
+      [
+        {
+          "type": "text",
+          "id": "p0-txt0",
+          "page": 0,
+          "bbox": {
+            "x": 56.8,
+            "y": 751.139,
+            "width": 402.0,
+            "height": 34.02
+          },
+          "text": "Zażółć gęślą jaźń. LibreOffice Writer – tekst z polskimi znakami: ąćęłńóśźż ĄĆĘŁŃÓŚŹŻ. Cena 1 234,56 zł.",
+          "fontSize": 10.0,
+          "spans": [
+            {
+              "text": "Zażółć gęślą jaźń. LibreOffice Writer – tekst z polskimi znakami: ąćęłńóśźż ĄĆĘŁŃÓŚŹŻ. Cena 1 234,56 zł.",
+              "fontName": "LiberationMono",
+              "color": "#000000"
+            }
+          ],
+          "angle": 0.0,
+          "lines": [
+            {
+              "baseline": [
+                56.8,
+                776.839
+              ],
+              "width": 108.0,
+              "text": "Zażółć gęślą jaźń."
+            },
+            {
+              "baseline": [
+                56.8,
+                765.489
+              ],
+              "width": 402.0,
+              "text": "LibreOffice Writer – tekst z polskimi znakami: ąćęłńóśźż ĄĆĘŁŃÓŚŹŻ."
+            },
+            {
+              "baseline": [
+                56.8,
+                754.139
+              ],
+              "width": 102.0,
+              "text": "Cena 1 234,56 zł."
+            }
+          ],
+          "align": "left",
+          "leading": 11.35,
+          "left": 56.8,
+          "width": 402.0,
+          "indent": 0.0
+        }
+      ],
+      [
+        {
+          "opIndex": 13,
+          "font": "F1",
+          "x": 56.8,
+          "y": 776.839,
+          "endX": 164.8,
+          "endY": 776.839,
+          "size": 10.0,
+          "text": "Zażółć gęślą jaźń."
+        },
+        {
+          "opIndex": 23,
+          "font": "F1",
+          "x": 56.8,
+          "y": 765.489,
+          "endX": 458.8,
+          "endY": 765.489,
+          "size": 10.0,
+          "text": "LibreOffice Writer – tekst z polskimi znakami: ąćęłńóśźż ĄĆĘŁŃÓŚŹŻ."
+        },
+        {
+          "opIndex": 33,
+          "font": "F1",
+          "x": 56.8,
+          "y": 754.139,
+          "endX": 158.8,
+          "endY": 754.139,
+          "size": 10.0,
+          "text": "Cena 1 234,56 zł."
+        }
+      ]
+    ]
+  ]
+]

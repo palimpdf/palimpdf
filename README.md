@@ -38,3 +38,9 @@ pnpm test:e2e
 | `apps/web` | Next.js app |
 | `e2e` | Playwright tests |
 | `fixtures/pdfs` | Test PDFs |
+
+## Third-party assets
+
+- `crates/pdf-core/assets/fonts/Palim*.ttf` — fonts for new text: subsets of
+  [Liberation Sans and Serif](https://github.com/liberationfonts/liberation-fonts) 2.1.5,
+  renamed as the SIL Open Font License 1.1 requires. License: `crates/pdf-core/assets/fonts/OFL.txt`.

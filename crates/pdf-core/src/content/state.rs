@@ -49,7 +49,7 @@ impl Matrix {
 
     /// The matrix that undoes this one: `m.multiply(&m.inverse()?) == IDENTITY`.
     ///
-    /// TASK 02 — step 1. Math (for `[a b c d e f]`):
+    /// Math (for `[a b c d e f]`):
     /// ```text
     /// det = a·d − b·c
     /// if |det| < 1e-12 → None   (the matrix squashes everything to a line/point)
@@ -58,7 +58,6 @@ impl Matrix {
     ///             −c/det,    a/det,
     ///             (c·f − d·e)/det,   (b·e − a·f)/det  ]
     /// ```
-    /// Tests: `cargo test -p pdf-core inverse`
     pub fn inverse(&self) -> Option<Matrix> {
         let det: f64 = self.a * self.d - self.b * self.c;
         if det.abs() < 1e-12 {
@@ -149,6 +148,27 @@ impl Default for TextState {
 pub struct GraphicsState {
     pub ctm: Matrix,
     pub text: TextState,
+    pub fill: FillColor,
+}
+
+/// Non-stroking (fill) color — the color text is painted with.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum FillColor {
+    /// `g`
+    Gray(f64),
+    /// `rg`
+    Rgb([f64; 3]),
+    /// `k`
+    Cmyk([f64; 4]),
+    /// Set through a color space (`cs`/`sc`/`scn`) — not tracked.
+    Other,
+}
+
+impl Default for FillColor {
+    /// Black, as every page starts.
+    fn default() -> Self {
+        FillColor::Gray(0.0)
+    }
 }
 
 #[derive(Debug, Default)]
@@ -185,6 +205,14 @@ impl GraphicsStateStack {
 
     pub fn text_mut(&mut self) -> &mut TextState {
         &mut self.current.text
+    }
+
+    pub fn fill(&self) -> FillColor {
+        self.current.fill
+    }
+
+    pub fn set_fill(&mut self, fill: FillColor) {
+        self.current.fill = fill;
     }
 }
 
@@ -231,6 +259,30 @@ impl TextObject {
         self.tm = m;
         self.tlm = m;
     }
+
+    /// Move along the line by `tx` (text space) after showing a glyph.
+    /// Only `tm` moves: the *line* still starts where it started (`T*` goes back to it).
+    pub fn advance(&mut self, tx: f64) {
+        self.tm = Matrix::new(1.0, 0.0, 0.0, 1.0, tx, 0.0).multiply(&self.tm);
+    }
+}
+
+/// How far the pen moves after one glyph, in text space (ISO 32000-1, §9.4.4):
+///
+/// ```text
+/// tx = (width · size + Tc + Tw?) · Th          Tw only for a word space (code 32)
+/// ```
+///
+/// `width` is the glyph width for font size 1 (`Glyph::width`).
+pub fn glyph_advance(width: f64, text: &TextState, word_space: bool) -> f64 {
+    let tw = if word_space { text.word_spacing } else { 0.0 };
+    (width * text.font_size + text.char_spacing + tw) * text.horizontal_scaling
+}
+
+/// A number in a `TJ` array moves the pen *back* by thousandths of the font size:
+/// `[(A) 120 (V)] TJ` pulls V 0.12 em closer to A (kerning).
+pub fn adjust_advance(adjust: f64, text: &TextState) -> f64 {
+    -adjust / 1000.0 * text.font_size * text.horizontal_scaling
 }
 
 /// Text rendering matrix (ISO 32000-1, §9.4.4): maps glyph space at the current text
@@ -246,7 +298,7 @@ impl TextObject {
 /// Read right to left as "what happens to a glyph": sized by the font, placed by the
 /// text matrix, then moved/scaled with the rest of the page by the CTM.
 pub fn rendering_matrix(text: &TextState, tm: Matrix, ctm: Matrix) -> Matrix {
-    let size: Matrix = Matrix::new(
+    let size = Matrix::new(
         text.font_size * text.horizontal_scaling,
         0.0,
         0.0,
@@ -260,6 +312,60 @@ pub fn rendering_matrix(text: &TextState, tm: Matrix, ctm: Matrix) -> Matrix {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn text_state(size: f64) -> TextState {
+        TextState {
+            font_size: size,
+            ..TextState::default()
+        }
+    }
+
+    #[test]
+    fn glyph_advance_is_width_times_size() {
+        assert_eq!(glyph_advance(0.5, &text_state(10.0), false), 5.0);
+    }
+
+    #[test]
+    fn glyph_advance_adds_char_spacing_and_word_spacing_only_for_spaces() {
+        let text = TextState {
+            char_spacing: 1.0,
+            word_spacing: 3.0,
+            ..text_state(10.0)
+        };
+        assert_eq!(glyph_advance(0.5, &text, false), 6.0);
+        assert_eq!(glyph_advance(0.5, &text, true), 9.0);
+    }
+
+    #[test]
+    fn glyph_advance_is_scaled_horizontally() {
+        let text = TextState {
+            char_spacing: 1.0,
+            horizontal_scaling: 0.5,
+            ..text_state(10.0)
+        };
+        assert_eq!(glyph_advance(0.5, &text, false), 3.0);
+    }
+
+    #[test]
+    fn advance_moves_tm_in_text_space_but_not_tlm() {
+        let mut t = TextObject::default();
+        t.set_matrix(Matrix::new(2.0, 0.0, 0.0, 2.0, 100.0, 50.0));
+        t.advance(10.0);
+        assert_eq!(
+            t.tm,
+            Matrix::new(2.0, 0.0, 0.0, 2.0, 120.0, 50.0),
+            "scaled by Tm"
+        );
+        assert_eq!(t.tlm, Matrix::new(2.0, 0.0, 0.0, 2.0, 100.0, 50.0));
+        t.next_line(0.0);
+        assert_eq!(t.tm.e, 100.0, "next line starts at the line start");
+    }
+
+    #[test]
+    fn tj_adjust_moves_back() {
+        assert_eq!(adjust_advance(120.0, &text_state(10.0)), -1.2);
+        assert_eq!(adjust_advance(-250.0, &text_state(10.0)), 2.5);
+    }
 
     #[test]
     fn concat_composes_scale_then_translate() {
@@ -326,7 +432,6 @@ mod tests {
         );
     }
 
-    // TASK 03 — step 2
     #[test]
     fn td_moves_relative_to_the_start_of_the_line() {
         let mut t = TextObject::default();
@@ -336,7 +441,6 @@ mod tests {
         assert_eq!(t.tm, t.tlm);
     }
 
-    // TASK 03 — step 2
     #[test]
     fn td_follows_a_scaled_text_matrix() {
         // Tm scales text space ×2, so `Td 10 0` moves 20 units on the page.
@@ -346,7 +450,6 @@ mod tests {
         assert_eq!(t.tm, Matrix::new(2.0, 0.0, 0.0, 2.0, 120.0, 100.0));
     }
 
-    // TASK 03 — step 2
     #[test]
     fn next_line_moves_down_by_the_leading() {
         let mut t = TextObject::default();
@@ -356,7 +459,6 @@ mod tests {
         assert_eq!(t.tm, Matrix::new(1.0, 0.0, 0.0, 1.0, 72.0, 672.0));
     }
 
-    // TASK 03 — step 3
     #[test]
     fn rendering_matrix_puts_text_at_the_text_position() {
         let text = TextState {
@@ -370,7 +472,6 @@ mod tests {
         );
     }
 
-    // TASK 03 — step 3
     #[test]
     fn rendering_matrix_applies_scaling_rise_and_ctm() {
         let text = TextState {

@@ -2,13 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { Edit } from "@/lib/core";
 import { createEditorStore } from "./index";
 
-const edit = (text: string): Edit => ({
-  type: "overlayText",
-  page: 0,
-  cover: { x: 0, y: 0, width: 10, height: 10 },
-  text,
-  fontSize: 12,
-});
+const edit = (text: string): Edit => ({ type: "editText", elementId: "p0-txt0", spans: [{ text, style: 0 }] });
 
 describe("editor store", () => {
   let store: ReturnType<typeof createEditorStore>;

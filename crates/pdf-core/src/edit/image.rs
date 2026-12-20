@@ -15,16 +15,11 @@
 
 use std::collections::BTreeMap;
 
-use lopdf::content::{Content, Operation};
-
 use crate::content::Matrix;
 use crate::{Document, PdfError, Rect, extract};
 
 /// `"p0-img2"` → `Some((0, 2))` (page index, image number on that page).
 /// Anything else → `None`. The format comes from `extract::image_id`.
-///
-/// TASK 02 — step 2. Tests: `cargo test -p pdf-core parse` / `rejects_other_ids`
-/// Hints: `str::strip_prefix`, `str::split_once`, `"12".parse::<usize>()` (returns `Result`).
 pub(crate) fn parse_image_id(id: &str) -> Option<(usize, usize)> {
     let rest: &str = id.strip_prefix("p")?;
     let (page, image_no) = rest.split_once("-img")?;
@@ -39,7 +34,7 @@ pub(crate) fn parse_image_id(id: &str) -> Option<(usize, usize)> {
 /// `None` if it can't be done: `new` or `old` has no positive width/height, or `ctm`
 /// has no inverse.
 ///
-/// TASK 02 — step 3. Recipe:
+/// How:
 /// ```text
 /// 1. sx = new.width / old.width          sy = new.height / old.height
 /// 2. page_move = [sx  0  0  sy   new.x − old.x·sx   new.y − old.y·sy]
@@ -48,7 +43,7 @@ pub(crate) fn parse_image_id(id: &str) -> Option<(usize, usize)> {
 ///    `cm` gives:  final CTM = correction × ctm
 ///    so:          correction = ctm × page_move × ctm⁻¹
 /// ```
-/// `a × b` is `a.multiply(&b)`. Tests: `cargo test -p pdf-core edit::image`
+/// `a × b` is `a.multiply(&b)`.
 pub(crate) fn correction_matrix(ctm: Matrix, old: Rect, new: Rect) -> Option<Matrix> {
     if new.width <= 0.0 || new.height <= 0.0 || old.width <= 0.0 || old.height <= 0.0 {
         return None;
@@ -63,16 +58,14 @@ pub(crate) fn correction_matrix(ctm: Matrix, old: Rect, new: Rect) -> Option<Mat
     Some(ctm.multiply(&page_move).multiply(&ctm.inverse()?))
 }
 
-/// Apply all image moves of one page (`moves`: image number → new bbox) to `out`.
-pub(crate) fn transform_images_on_page(
+/// Correction matrices for the image moves of one page (`moves`: image number → new
+/// bbox), keyed by the op index of each image's `Do`.
+pub(crate) fn corrections(
     doc: &Document,
-    out: &mut lopdf::Document,
     page: usize,
     moves: &BTreeMap<usize, Rect>,
-) -> Result<(), PdfError> {
+) -> Result<BTreeMap<usize, Matrix>, PdfError> {
     let images = extract::page_images(doc, page)?;
-
-    // op index of the `Do` → correction matrix
     let mut corrections = BTreeMap::new();
     for (&image_no, &new_bbox) in moves {
         let image = images
@@ -84,30 +77,7 @@ pub(crate) fn transform_images_on_page(
             ))?;
         corrections.insert(image.op_index, correction);
     }
-
-    let ops = wrap_draws(doc.page_operations(page)?, &corrections);
-    let bytes = Content { operations: ops }
-        .encode()
-        .map_err(|e| PdfError::Write(e.to_string()))?;
-    out.change_page_content(doc.page_id(page)?, bytes)
-        .map_err(|e| PdfError::Write(e.to_string()))
-}
-
-/// Copy `ops`, wrapping the operators at the given indices in `q <m> cm … Q`.
-fn wrap_draws(ops: Vec<Operation>, corrections: &BTreeMap<usize, Matrix>) -> Vec<Operation> {
-    let mut out = Vec::with_capacity(ops.len() + corrections.len() * 3);
-    for (index, op) in ops.into_iter().enumerate() {
-        match corrections.get(&index) {
-            Some(m) => {
-                out.push(Operation::new("q", vec![]));
-                out.push(Operation::new("cm", m.to_operands()));
-                out.push(op);
-                out.push(Operation::new("Q", vec![]));
-            }
-            None => out.push(op),
-        }
-    }
-    out
+    Ok(corrections)
 }
 
 #[cfg(test)]

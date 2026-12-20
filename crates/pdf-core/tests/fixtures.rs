@@ -6,7 +6,7 @@
 
 use std::path::{Path, PathBuf};
 
-use pdf_core::{Document, Edit, PdfError, Rect, edit, extract, inspect};
+use pdf_core::{Document, PdfError, Rect, edit, extract, inspect};
 
 const HELLO: &[u8] = include_bytes!("../../../fixtures/pdfs/hello.pdf");
 const IMAGE: &[u8] = include_bytes!("../../../fixtures/pdfs/image.pdf");
@@ -39,21 +39,52 @@ fn rejects_garbage_with_stable_code() {
 }
 
 #[test]
-fn finds_image_with_its_bbox() {
+fn finds_text_and_image_with_their_bboxes() {
     let doc = Document::open(IMAGE.to_vec()).unwrap();
     let elements = extract::page_elements(&doc, 0).unwrap();
     assert_eq!(
         elements,
-        vec![pdf_core::PageElement::Image {
-            id: "p0-img0".into(),
-            page: 0,
-            bbox: Rect {
-                x: 50.0,
-                y: 400.0,
-                width: 200.0,
-                height: 150.0
+        vec![
+            pdf_core::PageElement::Text {
+                id: "p0-txt0".into(),
+                page: 0,
+                // Helvetica 18 at (72, 760): widths 5780/1000 em, ascent 718, descent −207
+                bbox: Rect {
+                    x: 72.0,
+                    y: 756.274,
+                    width: 104.04,
+                    height: 16.65
+                },
+                text: "Image fixture".into(),
+                font_size: 18.0,
+                spans: vec![pdf_core::TextSpan {
+                    text: "Image fixture".into(),
+                    font_name: Some("Helvetica".into()),
+                    color: "#000000".into(),
+                }],
+                angle: 0.0,
+                lines: vec![pdf_core::TextLineBox {
+                    baseline: [72.0, 760.0],
+                    width: 104.04,
+                    text: "Image fixture".into(),
+                }],
+                align: pdf_core::TextAlign::Left,
+                leading: 21.6,
+                left: 72.0,
+                width: 104.04,
+                indent: 0.0,
             },
-        }]
+            pdf_core::PageElement::Image {
+                id: "p0-img0".into(),
+                page: 0,
+                bbox: Rect {
+                    x: 50.0,
+                    y: 400.0,
+                    width: 200.0,
+                    height: 150.0
+                },
+            }
+        ]
     );
 }
 
@@ -68,26 +99,6 @@ fn page_out_of_range_has_stable_code() {
 fn applying_no_edits_returns_original_bytes() {
     let doc = Document::open(HELLO.to_vec()).unwrap();
     assert_eq!(edit::apply(&doc, &[]).unwrap(), HELLO);
-}
-
-#[test]
-fn edits_are_not_implemented_yet() {
-    let doc = Document::open(HELLO.to_vec()).unwrap();
-    let edits = [Edit::OverlayText {
-        page: 0,
-        cover: Rect {
-            x: 0.0,
-            y: 0.0,
-            width: 10.0,
-            height: 10.0,
-        },
-        text: "x".into(),
-        font_size: 12.0,
-    }];
-    assert_eq!(
-        edit::apply(&doc, &edits).unwrap_err().code(),
-        "NOT_IMPLEMENTED"
-    );
 }
 
 /// Snapshot of info + (elements, text runs) of every page, for every fixture.

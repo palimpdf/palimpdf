@@ -52,6 +52,30 @@ pub struct PageInfo {
     pub rotation: u16,
 }
 
+/// How a paragraph's lines are laid out.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "core.ts"))]
+pub enum TextAlign {
+    Left,
+    Right,
+    Center,
+    /// Both edges straight, except the last line.
+    Justify,
+}
+
+/// One line of a paragraph.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "core.ts"))]
+pub struct TextLineBox {
+    /// Where the baseline starts (the first glyph's origin), in PDF space.
+    #[cfg_attr(test, ts(type = "[number, number]"))]
+    pub baseline: [f64; 2],
+    /// From the baseline start to the end of the last visible glyph (pt).
+    pub width: f64,
+    pub text: String,
+}
+
 /// Something on a page the user can select.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(
@@ -61,13 +85,28 @@ pub struct PageInfo {
 )]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "core.ts"))]
 pub enum PageElement {
+    /// A paragraph (one or more lines laid out as a block).
     Text {
         id: String,
         #[cfg_attr(test, ts(type = "number"))]
         page: usize,
         bbox: Rect,
+        /// The lines joined with spaces.
         text: String,
         font_size: f64,
+        /// The text in pieces of one style each (`**Bold** and plain`); joined = `text`.
+        spans: Vec<TextSpan>,
+        /// Direction of the baseline in degrees, counter-clockwise (0 = normal text).
+        angle: f64,
+        /// The lines as they are on the page — lets the editor put its text exactly there.
+        lines: Vec<TextLineBox>,
+        align: TextAlign,
+        /// Distance between baselines (pt).
+        leading: f64,
+        /// The block's left edge and width (pt); the first line starts `indent` further right.
+        left: f64,
+        width: f64,
+        indent: f64,
     },
     Image {
         id: String,
@@ -75,6 +114,28 @@ pub enum PageElement {
         page: usize,
         bbox: Rect,
     },
+}
+
+/// A piece of a text line in one font and color.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "core.ts"))]
+pub struct TextSpan {
+    pub text: String,
+    /// The font as the PDF names it, e.g. `Arial-BoldMT` (no subset tag) — lets the
+    /// editor type in a look-alike font.
+    pub font_name: Option<String>,
+    /// Fill color as CSS `#rrggbb`.
+    pub color: String,
+}
+
+/// New text for a piece of a line, in the style of the line's span number `style`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "core.ts"))]
+pub struct EditSpan {
+    pub text: String,
+    #[cfg_attr(test, ts(type = "number"))]
+    pub style: usize,
 }
 
 /// A change requested by the user. Applied on top of the original bytes.
@@ -86,13 +147,11 @@ pub enum PageElement {
 )]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "core.ts"))]
 pub enum Edit {
-    /// MVP: cover an area with a white box and draw new text on top.
-    OverlayText {
-        #[cfg_attr(test, ts(type = "number"))]
-        page: usize,
-        cover: Rect,
-        text: String,
-        font_size: f64,
+    /// Replace the text of a line (a `PageElement::Text`), piece by piece, each piece in
+    /// the style of one of the line's original spans. No text at all deletes the line.
+    EditText {
+        element_id: String,
+        spans: Vec<EditSpan>,
     },
     /// Move / uniformly scale an existing image to a new bounding box.
     TransformImage { element_id: String, bbox: Rect },

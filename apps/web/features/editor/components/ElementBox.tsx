@@ -1,6 +1,6 @@
 "use client";
 
-import { type PointerEvent, useRef, useState } from "react";
+import { type KeyboardEvent, type PointerEvent, useRef, useState } from "react";
 import type { PageElement, Rect } from "@/lib/core";
 import { type ScreenRect, type Viewport, pdfToScreen, screenToPdf } from "@/lib/coords";
 import { type Corner, isDrag, moveBy, resizeKeepingRatio } from "../lib/gestures";
@@ -26,6 +26,7 @@ const HANDLES: { corner: Corner; className: string }[] = [
 /**
  * One selectable element over the page.
  * Images can be dragged (move) and resized from any corner (keeps the ratio).
+ * Text stays out of the way (an outline only on hover); a click starts editing.
  * While dragging only this component changes (`draft`); on release the result is
  * converted back to PDF space and handed to `onChange` — that becomes an Edit.
  */
@@ -35,21 +36,30 @@ export function ElementBox({
   selected,
   onSelect,
   onChange,
+  onEdit,
 }: {
   element: PageElement;
   viewport: Viewport;
   selected: boolean;
   onSelect: () => void;
   onChange: (bbox: Rect) => void;
+  /**
+   * Start editing the content (text): a click — `caret` is where, in CSS px from the
+   * box's top-left corner — or Enter on the focused box (`caret` null: at the end).
+   */
+  onEdit?: (caret: { x: number; y: number } | null) => void;
 }) {
   const gesture = useRef<Gesture | null>(null);
   const [draft, setDraft] = useState<ScreenRect | null>(null);
   const box = draft ?? pdfToScreen(element.bbox, viewport);
   const editable = element.type === "image";
 
+  const pressed = useRef<{ x: number; y: number } | null>(null); // for click detection on text
+
   function onPointerDown(e: PointerEvent<HTMLButtonElement>) {
     if (e.button !== 0) return; // main (left) button only
     onSelect();
+    pressed.current = { x: e.clientX, y: e.clientY };
     if (!editable) return;
 
     // All following pointer events go to this box, even if the pointer leaves it.
@@ -73,10 +83,29 @@ export function ElementBox({
     setDraft(g.mode === "move" ? moveBy(g.startRect, dx, dy) : resizeKeepingRatio(g.startRect, g.mode, dx, dy));
   }
 
-  function onPointerUp() {
+  function onPointerUp(e: PointerEvent<HTMLButtonElement>) {
     if (draft) onChange(screenToPdf(draft, viewport));
+    const press = pressed.current;
+    if (onEdit && press && !isDrag(e.clientX - press.x, e.clientY - press.y)) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      onEdit({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+    }
+    pressed.current = null;
     gesture.current = null;
     setDraft(null);
+  }
+
+  function onPointerCancel() {
+    pressed.current = null;
+    gesture.current = null;
+    setDraft(null);
+  }
+
+  function onKeyDown(e: KeyboardEvent<HTMLButtonElement>) {
+    if (e.key === "Enter" && onEdit) {
+      e.preventDefault();
+      onEdit(null);
+    }
   }
 
   return (
@@ -88,10 +117,16 @@ export function ElementBox({
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
-      onPointerCancel={onPointerUp}
-      className={`absolute touch-none rounded-sm outline outline-2 ${
-        selected ? "bg-accent/10 outline-accent" : "outline-accent/40 hover:bg-accent/10 hover:outline-accent"
-      } ${editable ? (draft ? "cursor-grabbing" : "cursor-grab") : "cursor-pointer"}`}
+      onPointerCancel={onPointerCancel}
+      onKeyDown={onKeyDown}
+      title={onEdit ? "Click to edit" : undefined}
+      className={`absolute touch-none rounded-sm outline ${
+        element.type === "text"
+          ? "cursor-text outline-1 outline-transparent hover:outline-accent/50"
+          : selected
+            ? "outline-2 bg-accent/10 outline-accent"
+            : "outline-2 outline-accent/40 hover:bg-accent/10 hover:outline-accent"
+      } ${editable ? (draft ? "cursor-grabbing" : "cursor-grab") : ""}`}
       style={{ left: box.left, top: box.top, width: box.width, height: box.height }}
     >
       {selected &&

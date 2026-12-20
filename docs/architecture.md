@@ -34,12 +34,12 @@ document    content      extract     edit     write
 | Module | Responsibility | Status |
 |--------|---------------|--------|
 | `document` | Open bytes, keep originals, page ids, page content, resources | ✅ |
-| `content::ops` | Raw lopdf operations → typed `Op` (unknown → `Op::Other`, never fail) | `q Q cm Do`, text operators (task 03) |
+| `content::ops` | Raw lopdf operations → typed `Op` (unknown → `Op::Other`, never fail) | `q Q cm Do`, `g rg k` fill color, text operators |
 | `content::state` | `Matrix` (multiply, inverse), graphics + text state stack, text object (`Tm`/`Tlm`), text rendering matrix | ✅ CTM, text (task 03) |
-| `content` | `interpret(ops) → Event`s with positions resolved (+ op index) | images; text start positions (no glyph advance until task 04) |
-| `fonts` | Encodings, `/ToUnicode`, widths, later embedding | TODO |
-| `extract` | Events → `PageElement`s (text blocks, images with bbox); `page_text_runs` for inspection | images ✅, text runs ✅, text blocks TODO |
-| `edit` | Apply `Edit`s on top of the original | `TransformImage` (task 02); text TODO |
+| `content` | `interpret(ops, fonts) → Event`s with positions resolved (+ op index) | images; text with per-glyph baseline positions (task 04/05) |
+| `fonts` | Code → text (`/ToUnicode`, WinAnsi/MacRoman/Standard + `/Differences`), widths (`/Widths`, `/W`, standard 14 metrics); never fails (fallback font). `EmbeddedFont`: Palim Sans/Serif, regular/bold (Liberation subsets: Latin, Greek, Cyrillic) for new text, `Face::like` picks the closest | simple + Type0 Identity-H/V ✅; embedding ✅ (task 06); CJK CMaps, vertical writing TODO |
+| `extract` | Events → `PageElement`s: text lines (glyphs grouped by baseline, gaps → spaces, ligatures spelled out, styled spans) grouped into paragraphs (leading, indent, left/right/center/justify, hyphenated words joined) and images with bbox; `page_text_runs` for inspection | images ✅, paragraphs ✅ (task 07); columns/reading order, lists, Form XObjects TODO |
+| `edit` | Apply `Edit`s on top of the original; every edited page is rewritten once | `TransformImage` ✅; `EditText` ✅: old glyphs → pen moves; new text measured with the real fonts, wrapped at the paragraph's width and laid out with its indent, leading and alignment (justify = wider spaces via `TJ`); each character in its span's original font if the page has it, else the closest embedded face. Text below a grown paragraph does not move (TODO) |
 | `write` | Serialize (later: incremental save) | full rewrite |
 | `model` / `error` | Types shared with JS; `PdfError` with stable codes | ✅ |
 
@@ -111,6 +111,21 @@ pointer drag (ElementBox, screen px) ──screenToPdf──► addEdit(Transfor
    PageCanvas ◄── usePdfJsDocument ◄── openPdfJs(bytes) ◄───┘
    Save PDF: core().apply(edits) → downloadPdf()
 ```
+
+Paragraphs are edited in place (`TextEditor`, contenteditable, one `<span>` per styled
+span so typed text keeps its style; wraps at the paragraph's width with its alignment,
+indent and leading — `textLayout`). No flicker, thanks to `editing.phase` in the store:
+
+```
+click line ─► startEditing: "opening"  only the caret; the page still shows the real line
+first change ─► markDirty: preview = edits + line removed
+             preview drawn (whenDrawn) ─► "open"  editor text visible, page without the line
+Enter/blur ─► addEdit(EditText) + stopEditing: "closing"  editor read-only, preview = edits
+             preview drawn ─► finishEditing: editor gone, page shows the new text
+```
+PageCanvas draws off-screen and copies in one step, so a new preview never flashes empty.
+The editor's text sits on the original baselines and is scaled to the original width
+(`textLayout`), so the swap from the page's glyphs to the browser's look-alike font barely moves.
 
 ## Linting
 

@@ -4,7 +4,7 @@ import { createEditsSlice, type EditsSlice } from "./edits.slice";
 import { createUiSlice, type UiSlice } from "./ui.slice";
 
 export type { DocumentStatus } from "./document.slice";
-export { MAX_ZOOM, MIN_ZOOM, type Notice, type Tool } from "./ui.slice";
+export { type Editing, MAX_ZOOM, MIN_ZOOM, type Notice, type Tool } from "./ui.slice";
 
 // One store composed of slices. Read with selectors: `useEditor((s) => s.zoom)`.
 export type EditorStore = DocumentSlice & EditsSlice & UiSlice;

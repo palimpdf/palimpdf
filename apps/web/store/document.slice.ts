@@ -33,7 +33,7 @@ const empty = {
 
 // Things from other slices that belong to the *previous* document and must not leak
 // into the next one (element ids like "p0-img0" repeat across documents).
-const perDocumentUi = { selectedId: null, notice: null };
+const perDocumentUi = { selectedId: null, editing: null, notice: null };
 
 export const createDocumentSlice: StateCreator<EditorStore, [], [], DocumentSlice> = (set, get) => ({
   ...empty,

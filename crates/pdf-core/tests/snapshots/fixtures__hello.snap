@@ -11,15 +11,54 @@ expression: "(doc.info(), pages)"
   },
   [
     [
-      [],
+      [
+        {
+          "type": "text",
+          "id": "p0-txt0",
+          "page": 0,
+          "bbox": {
+            "x": 72.0,
+            "y": 755.032,
+            "width": 189.384,
+            "height": 22.2
+          },
+          "text": "Hello, PDF editor!",
+          "fontSize": 24.0,
+          "spans": [
+            {
+              "text": "Hello, PDF editor!",
+              "fontName": "Helvetica",
+              "color": "#000000"
+            }
+          ],
+          "angle": 0.0,
+          "lines": [
+            {
+              "baseline": [
+                72.0,
+                760.0
+              ],
+              "width": 189.384,
+              "text": "Hello, PDF editor!"
+            }
+          ],
+          "align": "left",
+          "leading": 28.8,
+          "left": 72.0,
+          "width": 189.384,
+          "indent": 0.0
+        }
+      ],
       [
         {
           "opIndex": 3,
           "font": "F1",
           "x": 72.0,
           "y": 760.0,
+          "endX": 261.384,
+          "endY": 760.0,
           "size": 24.0,
-          "raw": "Hello, PDF editor!"
+          "text": "Hello, PDF editor!"
         }
       ]
     ]

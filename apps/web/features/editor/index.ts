@@ -1,2 +1,2 @@
-// Feature: editing — layout, toolbar, overlay (planned), tools.
+// Feature: editing — layout, toolbar, element overlay (move images, edit text), notices.
 export { EditorShell } from "./components/EditorShell";

@@ -11,103 +11,376 @@ expression: "(doc.info(), pages)"
   },
   [
     [
-      [],
+      [
+        {
+          "type": "text",
+          "id": "p0-txt0",
+          "page": 0,
+          "bbox": {
+            "x": 72.0,
+            "y": 745.032,
+            "width": 45.336,
+            "height": 22.2
+          },
+          "text": "Title",
+          "fontSize": 24.0,
+          "spans": [
+            {
+              "text": "Title",
+              "fontName": "Helvetica",
+              "color": "#000000"
+            }
+          ],
+          "angle": 0.0,
+          "lines": [
+            {
+              "baseline": [
+                72.0,
+                750.0
+              ],
+              "width": 45.336,
+              "text": "Title"
+            }
+          ],
+          "align": "left",
+          "leading": 28.8,
+          "left": 72.0,
+          "width": 45.336,
+          "indent": 0.0
+        },
+        {
+          "type": "text",
+          "id": "p0-txt1",
+          "page": 0,
+          "bbox": {
+            "x": 72.0,
+            "y": 679.396,
+            "width": 81.54,
+            "height": 38.8
+          },
+          "text": "First line Second line Third lineKerned",
+          "fontSize": 12.0,
+          "spans": [
+            {
+              "text": "First line Second line Third lineKerned",
+              "fontName": "Times-Roman",
+              "color": "#000000"
+            }
+          ],
+          "angle": 0.0,
+          "lines": [
+            {
+              "baseline": [
+                72.0,
+                710.0
+              ],
+              "width": 43.008,
+              "text": "First line"
+            },
+            {
+              "baseline": [
+                72.0,
+                696.0
+              ],
+              "width": 56.328,
+              "text": "Second line"
+            },
+            {
+              "baseline": [
+                72.0,
+                682.0
+              ],
+              "width": 81.54,
+              "text": "Third lineKerned"
+            }
+          ],
+          "align": "left",
+          "leading": 14.0,
+          "left": 72.0,
+          "width": 81.54,
+          "indent": 0.0
+        },
+        {
+          "type": "text",
+          "id": "p0-txt2",
+          "page": 0,
+          "bbox": {
+            "x": 72.0,
+            "y": 639.396,
+            "width": 54.324,
+            "height": 30.8
+          },
+          "text": "After TD Leading 20",
+          "fontSize": 12.0,
+          "spans": [
+            {
+              "text": "After TD Leading 20",
+              "fontName": "Times-Roman",
+              "color": "#000000"
+            }
+          ],
+          "angle": 0.0,
+          "lines": [
+            {
+              "baseline": [
+                72.0,
+                662.0
+              ],
+              "width": 44.316,
+              "text": "After TD"
+            },
+            {
+              "baseline": [
+                72.0,
+                642.0
+              ],
+              "width": 54.324,
+              "text": "Leading 20"
+            }
+          ],
+          "align": "left",
+          "leading": 20.0,
+          "left": 72.0,
+          "width": 54.324,
+          "indent": 0.0
+        },
+        {
+          "type": "text",
+          "id": "p0-txt3",
+          "page": 0,
+          "bbox": {
+            "x": 300.0,
+            "y": 477.396,
+            "width": 182.324,
+            "height": 30.8
+          },
+          "text": "Moved by Tm SpacedOutside BT, still drawn",
+          "fontSize": 12.0,
+          "spans": [
+            {
+              "text": "Moved by Tm SpacedOutside BT, still drawn",
+              "fontName": "Times-Roman",
+              "color": "#000000"
+            }
+          ],
+          "angle": 0.0,
+          "lines": [
+            {
+              "baseline": [
+                300.0,
+                500.0
+              ],
+              "width": 68.664,
+              "text": "Moved by Tm"
+            },
+            {
+              "baseline": [
+                300.0,
+                480.0
+              ],
+              "width": 182.324,
+              "text": "SpacedOutside BT, still drawn"
+            }
+          ],
+          "align": "left",
+          "leading": 20.0,
+          "left": 300.0,
+          "width": 182.324,
+          "indent": 0.0
+        },
+        {
+          "type": "text",
+          "id": "p0-txt4",
+          "page": 0,
+          "bbox": {
+            "x": 100.0,
+            "y": 201.86,
+            "width": 228.06,
+            "height": 18.5
+          },
+          "text": "Scaled by cm",
+          "fontSize": 20.0,
+          "spans": [
+            {
+              "text": "Scaled by cm",
+              "fontName": "Helvetica",
+              "color": "#000000"
+            }
+          ],
+          "angle": 0.0,
+          "lines": [
+            {
+              "baseline": [
+                100.0,
+                206.0
+              ],
+              "width": 228.06,
+              "text": "Scaled by cm"
+            }
+          ],
+          "align": "left",
+          "leading": 24.0,
+          "left": 100.0,
+          "width": 228.06,
+          "indent": 0.0
+        },
+        {
+          "type": "text",
+          "id": "p0-txt5",
+          "page": 0,
+          "bbox": {
+            "x": 72.0,
+            "y": 57.396,
+            "width": 45.984,
+            "height": 10.8
+          },
+          "text": "After Q",
+          "fontSize": 12.0,
+          "spans": [
+            {
+              "text": "After Q",
+              "fontName": "Times-Roman",
+              "color": "#000000"
+            }
+          ],
+          "angle": 0.0,
+          "lines": [
+            {
+              "baseline": [
+                72.0,
+                60.0
+              ],
+              "width": 45.984,
+              "text": "After Q"
+            }
+          ],
+          "align": "left",
+          "leading": 14.4,
+          "left": 72.0,
+          "width": 45.984,
+          "indent": 0.0
+        }
+      ],
       [
         {
           "opIndex": 3,
           "font": "F1",
           "x": 72.0,
           "y": 750.0,
+          "endX": 117.336,
+          "endY": 750.0,
           "size": 24.0,
-          "raw": "Title"
+          "text": "Title"
         },
         {
           "opIndex": 7,
           "font": "F2",
           "x": 72.0,
           "y": 710.0,
+          "endX": 115.008,
+          "endY": 710.0,
           "size": 12.0,
-          "raw": "First line"
+          "text": "First line"
         },
         {
           "opIndex": 9,
           "font": "F2",
           "x": 72.0,
           "y": 696.0,
+          "endX": 128.328,
+          "endY": 696.0,
           "size": 12.0,
-          "raw": "Second line"
+          "text": "Second line"
         },
         {
           "opIndex": 10,
           "font": "F2",
           "x": 72.0,
           "y": 682.0,
+          "endX": 119.664,
+          "endY": 682.0,
           "size": 12.0,
-          "raw": "Third line"
+          "text": "Third line"
         },
         {
           "opIndex": 11,
           "font": "F2",
-          "x": 72.0,
+          "x": 119.664,
           "y": 682.0,
+          "endX": 153.54,
+          "endY": 682.0,
           "size": 12.0,
-          "raw": "Kerned"
+          "text": "Kerned"
         },
         {
           "opIndex": 13,
           "font": "F2",
           "x": 72.0,
           "y": 662.0,
+          "endX": 116.316,
+          "endY": 662.0,
           "size": 12.0,
-          "raw": "After TD"
+          "text": "After TD"
         },
         {
           "opIndex": 15,
           "font": "F2",
           "x": 72.0,
           "y": 642.0,
+          "endX": 126.324,
+          "endY": 642.0,
           "size": 12.0,
-          "raw": "Leading 20"
+          "text": "Leading 20"
         },
         {
           "opIndex": 17,
           "font": "F2",
           "x": 300.0,
           "y": 500.0,
+          "endX": 368.664,
+          "endY": 500.0,
           "size": 12.0,
-          "raw": "Moved by Tm"
+          "text": "Moved by Tm"
         },
         {
           "opIndex": 18,
           "font": "F2",
           "x": 300.0,
           "y": 480.0,
+          "endX": 340.656,
+          "endY": 480.0,
           "size": 12.0,
-          "raw": "Spaced"
+          "text": "Spaced"
         },
         {
           "opIndex": 20,
           "font": "F2",
-          "x": 300.0,
+          "x": 340.656,
           "y": 480.0,
+          "endX": 482.324,
+          "endY": 480.0,
           "size": 12.0,
-          "raw": "Outside BT, still drawn"
+          "text": "Outside BT, still drawn"
         },
         {
           "opIndex": 28,
           "font": "F1",
           "x": 100.0,
           "y": 206.0,
+          "endX": 328.06,
+          "endY": 206.0,
           "size": 20.0,
-          "raw": "Scaled by cm"
+          "text": "Scaled by cm"
         },
         {
           "opIndex": 33,
           "font": "F2",
           "x": 72.0,
           "y": 60.0,
+          "endX": 117.984,
+          "endY": 60.0,
           "size": 12.0,
-          "raw": "After Q"
+          "text": "After Q"
         }
       ]
     ]

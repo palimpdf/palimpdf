@@ -1,0 +1,426 @@
+---
+source: crates/pdf-core/tests/fixtures.rs
+expression: "(doc.info(), pages)"
+---
+[
+  {
+    "version": "1.7",
+    "pageCount": 1,
+    "producer": "LibreOffice 24.2",
+    "sizeBytes": 25580
+  },
+  [
+    [
+      [
+        {
+          "type": "text",
+          "id": "p0-txt0",
+          "page": 0,
+          "bbox": {
+            "x": 113.5,
+            "y": 780.609,
+            "width": 211.194,
+            "height": 20.934
+          },
+          "text": "Umowa najmu lokalu",
+          "fontSize": 18.0,
+          "spans": [
+            {
+              "text": "Umowa najmu lokalu",
+              "fontName": "DejaVuSans-Bold",
+              "color": "#000000"
+            }
+          ],
+          "angle": 0.0,
+          "lines": [
+            {
+              "baseline": [
+                113.5,
+                784.839
+              ],
+              "width": 211.194,
+              "text": "Umowa najmu lokalu"
+            }
+          ],
+          "align": "left",
+          "leading": 21.6,
+          "left": 113.5,
+          "width": 211.194,
+          "indent": 0.0
+        },
+        {
+          "type": "text",
+          "id": "p0-txt1",
+          "page": 0,
+          "bbox": {
+            "x": 113.5,
+            "y": 675.854,
+            "width": 400.387,
+            "height": 84.393
+          },
+          "text": "Wynajmujący oddaje Najemcy do używania lokal mieszkalny położony w Gdańsku przy ulicy Długiej, a Najemca zobowiązuje się płacić czynsz w wysokości ustalonej w niniejszej umowie. Strony zgodnie oświadczają, że stan techniczny lokalu jest dobry i nie budzi zastrzeżeń.",
+          "fontSize": 11.0,
+          "spans": [
+            {
+              "text": "Wynajmujący oddaje Najemcy do używania lokal mieszkalny położony w Gdańsku przy ulicy Długiej, a Najemca zobowiązuje się płacić czynsz w wysokości ustalonej w niniejszej umowie. Strony zgodnie oświadczają, że stan techniczny lokalu jest dobry i nie budzi zastrzeżeń.",
+              "fontName": "DejaVuSerif",
+              "color": "#000000"
+            }
+          ],
+          "angle": 0.0,
+          "lines": [
+            {
+              "baseline": [
+                141.85,
+                750.039
+              ],
+              "width": 368.016,
+              "text": "Wynajmujący oddaje Najemcy do używania lokal mieszkalny"
+            },
+            {
+              "baseline": [
+                113.5,
+                732.139
+              ],
+              "width": 396.418,
+              "text": "położony w Gdańsku przy ulicy Długiej, a Najemca zobowiązuje się"
+            },
+            {
+              "baseline": [
+                113.5,
+                714.239
+              ],
+              "width": 396.187,
+              "text": "płacić czynsz w wysokości ustalonej w niniejszej umowie. Strony"
+            },
+            {
+              "baseline": [
+                113.5,
+                696.339
+              ],
+              "width": 396.231,
+              "text": "zgodnie oświadczają, że stan techniczny lokalu jest dobry i nie budzi"
+            },
+            {
+              "baseline": [
+                113.5,
+                678.439
+              ],
+              "width": 62.799,
+              "text": "zastrzeżeń."
+            }
+          ],
+          "align": "justify",
+          "leading": 17.9,
+          "left": 113.5,
+          "width": 396.418,
+          "indent": 28.35
+        },
+        {
+          "type": "text",
+          "id": "p0-txt2",
+          "page": 0,
+          "bbox": {
+            "x": 113.5,
+            "y": 612.154,
+            "width": 372.68,
+            "height": 48.593
+          },
+          "text": "Czynsz płatny jest z góry do dziesiątego dnia każdego miesiąca na rachunek bankowy Wynajmującego. Za opóźnienie w zapłacie Wynajmujący może naliczyć odsetki ustawowe.",
+          "fontSize": 11.0,
+          "spans": [
+            {
+              "text": "Czynsz płatny jest z góry do dziesiątego dnia każdego miesiąca na rachunek bankowy Wynajmującego. Za opóźnienie w zapłacie Wynajmujący może naliczyć odsetki ustawowe.",
+              "fontName": "DejaVuSerif",
+              "color": "#000000"
+            }
+          ],
+          "angle": 0.0,
+          "lines": [
+            {
+              "baseline": [
+                113.5,
+                650.539
+              ],
+              "width": 369.193,
+              "text": "Czynsz płatny jest z góry do dziesiątego dnia każdego miesiąca na"
+            },
+            {
+              "baseline": [
+                113.5,
+                632.639
+              ],
+              "width": 344.223,
+              "text": "rachunek bankowy Wynajmującego. Za opóźnienie w zapłacie"
+            },
+            {
+              "baseline": [
+                113.5,
+                614.739
+              ],
+              "width": 262.141,
+              "text": "Wynajmujący może naliczyć odsetki ustawowe."
+            }
+          ],
+          "align": "left",
+          "leading": 17.9,
+          "left": 113.5,
+          "width": 369.193,
+          "indent": 0.0
+        },
+        {
+          "type": "text",
+          "id": "p0-txt3",
+          "page": 0,
+          "bbox": {
+            "x": 121.35,
+            "y": 566.354,
+            "width": 384.637,
+            "height": 30.693
+          },
+          "text": "Podpisy stron złożono w dwóch jednobrzmiących egzemplarzach, po jednym dla każdej ze stron umowy.",
+          "fontSize": 11.0,
+          "spans": [
+            {
+              "text": "Podpisy stron złożono w dwóch jednobrzmiących egzemplarzach, po jednym dla każdej ze stron umowy.",
+              "fontName": "DejaVuSerif",
+              "color": "#000000"
+            }
+          ],
+          "angle": 0.0,
+          "lines": [
+            {
+              "baseline": [
+                121.35,
+                586.839
+              ],
+              "width": 380.875,
+              "text": "Podpisy stron złożono w dwóch jednobrzmiących egzemplarzach, po"
+            },
+            {
+              "baseline": [
+                214.0,
+                568.939
+              ],
+              "width": 195.69,
+              "text": "jednym dla każdej ze stron umowy."
+            }
+          ],
+          "align": "center",
+          "leading": 17.9,
+          "left": 121.379,
+          "width": 380.875,
+          "indent": 0.0
+        },
+        {
+          "type": "text",
+          "id": "p0-txt4",
+          "page": 0,
+          "bbox": {
+            "x": 312.25,
+            "y": 538.454,
+            "width": 198.033,
+            "height": 12.793
+          },
+          "text": "Gdańsk, dnia 16 grudnia 2026 roku",
+          "fontSize": 11.0,
+          "spans": [
+            {
+              "text": "Gdańsk, dnia 16 grudnia 2026 roku",
+              "fontName": "DejaVuSerif",
+              "color": "#000000"
+            }
+          ],
+          "angle": 0.0,
+          "lines": [
+            {
+              "baseline": [
+                312.25,
+                541.039
+              ],
+              "width": 198.033,
+              "text": "Gdańsk, dnia 16 grudnia 2026 roku"
+            }
+          ],
+          "align": "left",
+          "leading": 13.2,
+          "left": 312.25,
+          "width": 198.033,
+          "indent": 0.0
+        }
+      ],
+      [
+        {
+          "opIndex": 13,
+          "font": "F1",
+          "x": 113.5,
+          "y": 784.839,
+          "endX": 324.694,
+          "endY": 784.839,
+          "size": 18.0,
+          "text": "Umowa najmu lokalu"
+        },
+        {
+          "opIndex": 23,
+          "font": "F2",
+          "x": 141.85,
+          "y": 750.039,
+          "endX": 509.866,
+          "endY": 750.039,
+          "size": 11.0,
+          "text": "Wynajmujący oddaje Najemcy do używania lokal mieszkalny"
+        },
+        {
+          "opIndex": 31,
+          "font": "F2",
+          "x": 510.35,
+          "y": 750.039,
+          "endX": 513.837,
+          "endY": 750.039,
+          "size": 11.0,
+          "text": " "
+        },
+        {
+          "opIndex": 41,
+          "font": "F2",
+          "x": 113.5,
+          "y": 732.139,
+          "endX": 509.918,
+          "endY": 732.139,
+          "size": 11.0,
+          "text": "położony w Gdańsku przy ulicy Długiej, a Najemca zobowiązuje się"
+        },
+        {
+          "opIndex": 49,
+          "font": "F2",
+          "x": 510.35,
+          "y": 732.139,
+          "endX": 513.837,
+          "endY": 732.139,
+          "size": 11.0,
+          "text": " "
+        },
+        {
+          "opIndex": 59,
+          "font": "F2",
+          "x": 113.5,
+          "y": 714.239,
+          "endX": 509.687,
+          "endY": 714.239,
+          "size": 11.0,
+          "text": "płacić czynsz w wysokości ustalonej w niniejszej umowie. Strony"
+        },
+        {
+          "opIndex": 67,
+          "font": "F2",
+          "x": 510.35,
+          "y": 714.239,
+          "endX": 513.837,
+          "endY": 714.239,
+          "size": 11.0,
+          "text": " "
+        },
+        {
+          "opIndex": 77,
+          "font": "F2",
+          "x": 113.5,
+          "y": 696.339,
+          "endX": 509.731,
+          "endY": 696.339,
+          "size": 11.0,
+          "text": "zgodnie oświadczają, że stan techniczny lokalu jest dobry i nie budzi"
+        },
+        {
+          "opIndex": 85,
+          "font": "F2",
+          "x": 510.4,
+          "y": 696.339,
+          "endX": 513.887,
+          "endY": 696.339,
+          "size": 11.0,
+          "text": " "
+        },
+        {
+          "opIndex": 95,
+          "font": "F2",
+          "x": 113.5,
+          "y": 678.439,
+          "endX": 176.299,
+          "endY": 678.439,
+          "size": 11.0,
+          "text": "zastrzeżeń."
+        },
+        {
+          "opIndex": 105,
+          "font": "F2",
+          "x": 113.5,
+          "y": 650.539,
+          "endX": 486.18,
+          "endY": 650.539,
+          "size": 11.0,
+          "text": "Czynsz płatny jest z góry do dziesiątego dnia każdego miesiąca na "
+        },
+        {
+          "opIndex": 115,
+          "font": "F2",
+          "x": 113.5,
+          "y": 632.639,
+          "endX": 461.21,
+          "endY": 632.639,
+          "size": 11.0,
+          "text": "rachunek bankowy Wynajmującego. Za opóźnienie w zapłacie "
+        },
+        {
+          "opIndex": 125,
+          "font": "F2",
+          "x": 113.5,
+          "y": 614.739,
+          "endX": 375.641,
+          "endY": 614.739,
+          "size": 11.0,
+          "text": "Wynajmujący może naliczyć odsetki ustawowe."
+        },
+        {
+          "opIndex": 135,
+          "font": "F2",
+          "x": 121.35,
+          "y": 586.839,
+          "endX": 502.225,
+          "endY": 586.839,
+          "size": 11.0,
+          "text": "Podpisy stron złożono w dwóch jednobrzmiących egzemplarzach, po"
+        },
+        {
+          "opIndex": 143,
+          "font": "F2",
+          "x": 502.5,
+          "y": 586.839,
+          "endX": 505.987,
+          "endY": 586.839,
+          "size": 11.0,
+          "text": " "
+        },
+        {
+          "opIndex": 153,
+          "font": "F2",
+          "x": 214.0,
+          "y": 568.939,
+          "endX": 409.69,
+          "endY": 568.939,
+          "size": 11.0,
+          "text": "jednym dla każdej ze stron umowy."
+        },
+        {
+          "opIndex": 163,
+          "font": "F2",
+          "x": 312.25,
+          "y": 541.039,
+          "endX": 510.283,
+          "endY": 541.039,
+          "size": 11.0,
+          "text": "Gdańsk, dnia 16 grudnia 2026 roku"
+        }
+      ]
+    ]
+  ]
+]

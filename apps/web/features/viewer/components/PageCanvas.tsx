@@ -3,7 +3,7 @@
 import type { RenderTask } from "pdfjs-dist";
 import { useEffect, useRef, useState } from "react";
 import { logger } from "@/lib/logger";
-import { usePdfJsDocument } from "../lib/pdfjs";
+import { markDrawn, usePdfJsDocument } from "../lib/pdfjs";
 
 // Draws one page with pdf.js into a <canvas>.
 //
@@ -13,6 +13,10 @@ import { usePdfJsDocument } from "../lib/pdfjs";
 //
 // Redraws when the page, the zoom or the pdf.js document changes (e.g. the preview
 // after an edit). `data-rendered` is "true" when drawing finished — e2e tests wait for it.
+//
+// Double-buffered: pdf.js draws into an off-screen canvas, which is copied onto the
+// visible one in a single step. Resizing a canvas clears it, so drawing straight into
+// the visible canvas would flash an empty page on every preview update.
 export function PageCanvas({ pageIndex, scale }: { pageIndex: number; scale: number }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [rendered, setRendered] = useState(false);
@@ -35,16 +39,23 @@ export function PageCanvas({ pageIndex, scale }: { pageIndex: number; scale: num
       // Sharp on HiDPI screens: more canvas pixels than CSS pixels.
       const viewport = page.getViewport({ scale });
       const ratio = window.devicePixelRatio || 1;
-      canvas.width = Math.floor(viewport.width * ratio);
-      canvas.height = Math.floor(viewport.height * ratio);
+      const offscreen = document.createElement("canvas");
+      offscreen.width = Math.floor(viewport.width * ratio);
+      offscreen.height = Math.floor(viewport.height * ratio);
 
       task = page.render({
-        canvas,
+        canvas: offscreen,
         viewport,
         transform: [ratio, 0, 0, ratio, 0, 0],
       });
       await task.promise;
+      if (cancelled) return;
+
+      canvas.width = offscreen.width;
+      canvas.height = offscreen.height;
+      canvas.getContext("2d")?.drawImage(offscreen, 0, 0);
       setRendered(true);
+      markDrawn(doc);
     };
 
     draw().catch((err) => {

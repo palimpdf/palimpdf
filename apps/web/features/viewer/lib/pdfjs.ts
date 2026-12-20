@@ -38,11 +38,11 @@ async function loadPdfJs() {
 }
 
 /**
- * Open a document in pdf.js (a new file, or the preview after edits).
+ * Open a document in pdf.js (a new file, or the preview after edits) and return it.
  * The new document is loaded first and only then replaces the old one, so the page
  * never flashes empty; the old one is destroyed afterwards.
  */
-export async function openPdfJs(bytes: Uint8Array): Promise<void> {
+export async function openPdfJs(bytes: Uint8Array): Promise<PDFDocumentProxy> {
   const pdfjs = await loadPdfJs();
   const nextTask = pdfjs.getDocument({ data: bytes });
   const next = await nextTask.promise;
@@ -53,6 +53,28 @@ export async function openPdfJs(bytes: Uint8Array): Promise<void> {
   for (const notify of listeners) notify();
 
   await previousTask?.destroy();
+  return next;
+}
+
+// "Is this document on screen yet?" — PageCanvas reports finished drawings, so the
+// editor can swap its own overlay (the text being typed) at the same moment.
+const drawn = new WeakSet<PDFDocumentProxy>();
+const waiting = new WeakMap<PDFDocumentProxy, (() => void)[]>();
+
+/** Called by PageCanvas when it finished drawing a page of `doc`. */
+export function markDrawn(doc: PDFDocumentProxy): void {
+  drawn.add(doc);
+  for (const resolve of waiting.get(doc) ?? []) resolve();
+  waiting.delete(doc);
+}
+
+/** Resolves once a page of `doc` is on screen — or after `timeoutMs`, whatever comes first. */
+export function whenDrawn(doc: PDFDocumentProxy, timeoutMs = 2000): Promise<void> {
+  if (drawn.has(doc)) return Promise.resolve();
+  return new Promise((resolve) => {
+    waiting.set(doc, [...(waiting.get(doc) ?? []), resolve]);
+    setTimeout(resolve, timeoutMs);
+  });
 }
 
 /** Forget the current document and free its memory in the pdf.js worker. */

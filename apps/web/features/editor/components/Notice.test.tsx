@@ -22,6 +22,12 @@ describe("Notice", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(/Could not update the preview/);
   });
 
+  it("tells how to fix text no font can show", () => {
+    useEditor.getState().showError("preview", "UNSUPPORTED_TEXT");
+    render(<Notice />);
+    expect(screen.getByRole("alert")).toHaveTextContent(/Undo the last edit/);
+  });
+
   it("can be dismissed", async () => {
     useEditor.getState().showError("save", "X");
     render(<Notice />);

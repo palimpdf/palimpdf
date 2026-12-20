@@ -96,5 +96,5 @@ our own full font.
 ## Open questions
 
 - Rendering: pdf.js (mature, JS) vs. hayro (pure Rust) vs. PDFium-WASM.
-- Which font to embed for overlay text (needs broad Unicode incl. Polish characters) and subsetting.
+- ~~Which font to embed for new text~~ → Palim Sans/Serif (Liberation subsets, OFL), cut to the used glyphs per document with `subsetter`. CJK/Arabic/… would need a bigger font, loaded on demand.
 - License for the public repo.

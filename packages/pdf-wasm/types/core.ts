@@ -12,7 +12,12 @@ producer: string | null, sizeBytes: number, };
 /**
  * A change requested by the user. Applied on top of the original bytes.
  */
-export type Edit = { "type": "overlayText", page: number, cover: Rect, text: string, fontSize: number, } | { "type": "transformImage", elementId: string, bbox: Rect, };
+export type Edit = { "type": "editText", elementId: string, spans: Array<EditSpan>, } | { "type": "transformImage", elementId: string, bbox: Rect, };
+
+/**
+ * New text for a piece of a line, in the style of the line's span number `style`.
+ */
+export type EditSpan = { text: string, style: number, };
 
 /**
  * Shape of an error as it crosses into JavaScript.
@@ -22,7 +27,31 @@ export type ErrorPayload = { code: string, message: string, };
 /**
  * Something on a page the user can select.
  */
-export type PageElement = { "type": "text", id: string, page: number, bbox: Rect, text: string, fontSize: number, } | { "type": "image", id: string, page: number, bbox: Rect, };
+export type PageElement = { "type": "text", id: string, page: number, bbox: Rect, 
+/**
+ * The lines joined with spaces.
+ */
+text: string, fontSize: number, 
+/**
+ * The text in pieces of one style each (`**Bold** and plain`); joined = `text`.
+ */
+spans: Array<TextSpan>, 
+/**
+ * Direction of the baseline in degrees, counter-clockwise (0 = normal text).
+ */
+angle: number, 
+/**
+ * The lines as they are on the page — lets the editor put its text exactly there.
+ */
+lines: Array<TextLineBox>, align: TextAlign, 
+/**
+ * Distance between baselines (pt).
+ */
+leading: number, 
+/**
+ * The block's left edge and width (pt); the first line starts `indent` further right.
+ */
+left: number, width: number, indent: number, } | { "type": "image", id: string, page: number, bbox: Rect, };
 
 /**
  * Geometry of one page. Boxes are in PDF user space, *before* rotation.
@@ -49,3 +78,35 @@ rotation: 0 | 90 | 180 | 270, };
  * Axis-aligned rectangle in PDF user space.
  */
 export type Rect = { x: number, y: number, width: number, height: number, };
+
+/**
+ * How a paragraph's lines are laid out.
+ */
+export type TextAlign = "left" | "right" | "center" | "justify";
+
+/**
+ * One line of a paragraph.
+ */
+export type TextLineBox = { 
+/**
+ * Where the baseline starts (the first glyph's origin), in PDF space.
+ */
+baseline: [number, number], 
+/**
+ * From the baseline start to the end of the last visible glyph (pt).
+ */
+width: number, text: string, };
+
+/**
+ * A piece of a text line in one font and color.
+ */
+export type TextSpan = { text: string, 
+/**
+ * The font as the PDF names it, e.g. `Arial-BoldMT` (no subset tag) — lets the
+ * editor type in a look-alike font.
+ */
+fontName: string | null, 
+/**
+ * Fill color as CSS `#rrggbb`.
+ */
+color: string, };

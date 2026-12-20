@@ -11,28 +11,106 @@ expression: "(doc.info(), pages)"
   },
   [
     [
-      [],
+      [
+        {
+          "type": "text",
+          "id": "p0-txt0",
+          "page": 0,
+          "bbox": {
+            "x": 72.0,
+            "y": 69.516,
+            "width": 50.016,
+            "height": 11.1
+          },
+          "text": "geometry",
+          "fontSize": 12.0,
+          "spans": [
+            {
+              "text": "geometry",
+              "fontName": "Helvetica",
+              "color": "#000000"
+            }
+          ],
+          "angle": 0.0,
+          "lines": [
+            {
+              "baseline": [
+                72.0,
+                72.0
+              ],
+              "width": 50.016,
+              "text": "geometry"
+            }
+          ],
+          "align": "left",
+          "leading": 14.4,
+          "left": 72.0,
+          "width": 50.016,
+          "indent": 0.0
+        }
+      ],
       [
         {
           "opIndex": 3,
           "font": "F1",
           "x": 72.0,
           "y": 72.0,
+          "endX": 122.016,
+          "endY": 72.0,
           "size": 12.0,
-          "raw": "geometry"
+          "text": "geometry"
         }
       ]
     ],
     [
-      [],
+      [
+        {
+          "type": "text",
+          "id": "p1-txt0",
+          "page": 1,
+          "bbox": {
+            "x": 72.0,
+            "y": 69.516,
+            "width": 50.016,
+            "height": 11.1
+          },
+          "text": "geometry",
+          "fontSize": 12.0,
+          "spans": [
+            {
+              "text": "geometry",
+              "fontName": "Helvetica",
+              "color": "#000000"
+            }
+          ],
+          "angle": 0.0,
+          "lines": [
+            {
+              "baseline": [
+                72.0,
+                72.0
+              ],
+              "width": 50.016,
+              "text": "geometry"
+            }
+          ],
+          "align": "left",
+          "leading": 14.4,
+          "left": 72.0,
+          "width": 50.016,
+          "indent": 0.0
+        }
+      ],
       [
         {
           "opIndex": 3,
           "font": "F1",
           "x": 72.0,
           "y": 72.0,
+          "endX": 122.016,
+          "endY": 72.0,
           "size": 12.0,
-          "raw": "geometry"
+          "text": "geometry"
         }
       ]
     ]

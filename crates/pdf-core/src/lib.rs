@@ -29,7 +29,9 @@ mod model;
 
 pub use document::Document;
 pub use error::{ErrorPayload, PdfError};
-pub use model::{DocumentInfo, Edit, PageElement, PageInfo, Rect};
+pub use model::{
+    DocumentInfo, Edit, EditSpan, PageElement, PageInfo, Rect, TextAlign, TextLineBox, TextSpan,
+};
 
 /// Convenience: open a PDF and return its [`DocumentInfo`].
 pub fn inspect(bytes: &[u8]) -> Result<DocumentInfo, PdfError> {

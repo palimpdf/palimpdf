@@ -1,11 +1,11 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { logger } from "@/lib/logger";
-import { usePdfJsDocument } from "../lib/pdfjs";
+import { markDrawn, usePdfJsDocument } from "../lib/pdfjs";
 import { PageCanvas } from "./PageCanvas";
 
 // pdf.js is replaced by a fake document; we test *how* PageCanvas drives it.
-vi.mock("../lib/pdfjs", () => ({ usePdfJsDocument: vi.fn() }));
+vi.mock("../lib/pdfjs", () => ({ usePdfJsDocument: vi.fn(), markDrawn: vi.fn() }));
 vi.mock("@/lib/logger", () => ({ logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() } }));
 
 function fakeDocument(renderResult: Promise<void> = Promise.resolve()) {
@@ -19,9 +19,12 @@ function fakeDocument(renderResult: Promise<void> = Promise.resolve()) {
 }
 
 describe("PageCanvas", () => {
+  const drawImage = vi.fn();
   beforeEach(() => {
     vi.clearAllMocks();
     Object.defineProperty(window, "devicePixelRatio", { value: 2, configurable: true });
+    // jsdom has no 2D canvas
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({ drawImage } as never);
   });
 
   it("does nothing until pdf.js has a document", () => {
@@ -41,7 +44,25 @@ describe("PageCanvas", () => {
     expect(page.getViewport).toHaveBeenCalledWith({ scale: 1.5 });
     // 595 × 1.5 × devicePixelRatio 2
     expect(canvas.width).toBe(1785);
-    expect(page.render).toHaveBeenCalledWith(expect.objectContaining({ canvas, transform: [2, 0, 0, 2, 0, 0] }));
+    expect(page.render).toHaveBeenCalledWith(expect.objectContaining({ transform: [2, 0, 0, 2, 0, 0] }));
+    expect(markDrawn).toHaveBeenCalledWith(doc);
+  });
+
+  it("draws off-screen and copies the result in one step — no empty flash", async () => {
+    let finish: () => void = () => {};
+    const { doc, page } = fakeDocument(new Promise<void>((r) => (finish = r)));
+    vi.mocked(usePdfJsDocument).mockReturnValue(doc as never);
+    render(<PageCanvas pageIndex={0} scale={1} />);
+    const canvas = screen.getByTestId("page-canvas") as HTMLCanvasElement;
+    await waitFor(() => expect(page.render).toHaveBeenCalledOnce());
+
+    const [target] = vi.mocked(page.render).mock.calls[0] as unknown as [{ canvas: HTMLCanvasElement }];
+    expect(target.canvas).not.toBe(canvas); // the visible canvas is untouched while pdf.js works
+    expect(drawImage).not.toHaveBeenCalled();
+
+    finish();
+    await waitFor(() => expect(drawImage).toHaveBeenCalledWith(target.canvas, 0, 0));
+    expect(canvas.width).toBe(target.canvas.width);
   });
 
   it("cancels the running render when the zoom changes", async () => {

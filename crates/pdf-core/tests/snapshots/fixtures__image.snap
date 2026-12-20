@@ -13,6 +13,42 @@ expression: "(doc.info(), pages)"
     [
       [
         {
+          "type": "text",
+          "id": "p0-txt0",
+          "page": 0,
+          "bbox": {
+            "x": 72.0,
+            "y": 756.274,
+            "width": 104.04,
+            "height": 16.65
+          },
+          "text": "Image fixture",
+          "fontSize": 18.0,
+          "spans": [
+            {
+              "text": "Image fixture",
+              "fontName": "Helvetica",
+              "color": "#000000"
+            }
+          ],
+          "angle": 0.0,
+          "lines": [
+            {
+              "baseline": [
+                72.0,
+                760.0
+              ],
+              "width": 104.04,
+              "text": "Image fixture"
+            }
+          ],
+          "align": "left",
+          "leading": 21.6,
+          "left": 72.0,
+          "width": 104.04,
+          "indent": 0.0
+        },
+        {
           "type": "image",
           "id": "p0-img0",
           "page": 0,
@@ -30,8 +66,10 @@ expression: "(doc.info(), pages)"
           "font": "F1",
           "x": 72.0,
           "y": 760.0,
+          "endX": 176.04,
+          "endY": 760.0,
           "size": 18.0,
-          "raw": "Image fixture"
+          "text": "Image fixture"
         }
       ]
     ]

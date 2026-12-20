@@ -47,6 +47,16 @@ test("lists images found by the core", async ({ page }) => {
   await expect(page.getByTestId("element-list")).toContainText("image p0-img0 @ (50, 400) 200×150");
 });
 
+test("lists text lines found by the core", async ({ page }) => {
+  await page.goto("/");
+  await page.getByTestId("file-input").setInputFiles(fixture("chrome-polish.pdf"));
+
+  const list = page.getByTestId("element-list");
+  await expect(list).toContainText("“Faktura nr 12/2026”");
+  await expect(list).toContainText("“Zażółć gęślą jaźń. ZAŻÓŁĆ GĘŚLĄ JAŹŃ.”");
+  await expect(page.getByTestId("element-box-p0-txt0")).toBeVisible();
+});
+
 test("draws element boxes at the right place on the page", async ({ page }) => {
   await page.goto("/");
   await page.getByTestId("file-input").setInputFiles(fixture("image.pdf"));
@@ -155,4 +165,30 @@ test("resizes an image from its top-left corner, keeping the opposite corner in 
   await dragHandle(page, "nw", -40, 0);
 
   await expect(page.getByTestId("element-list")).toContainText("image p0-img0 @ (10, 400) 240×180");
+});
+
+test("edits a text line in place, then saves the edited PDF", async ({ page }) => {
+  await page.goto("/");
+  await page.getByTestId("file-input").setInputFiles(fixture("hello.pdf"));
+  await expect(page.getByTestId("page-canvas")).toHaveAttribute("data-rendered", "true");
+
+  await page.getByTestId("element-box-p0-txt0").click();
+  const editor = page.getByRole("textbox", { name: "Edit text" });
+  await expect(editor).toHaveText("Hello, PDF editor!");
+  await editor.fill("Zażółć gęślą jaźń");
+  await editor.press("Enter");
+
+  await expect(page.getByTestId("element-list")).toContainText("“Zażółć gęślą jaźń”");
+  // The live preview built fine. (Not getByRole("alert"): Next.js has an empty route announcer with that role.)
+  await expect(page.getByTestId("notice")).toHaveCount(0);
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByTestId("save-button").click();
+  const saved = await (await downloadPromise).path();
+
+  // Open the saved file: the core reads the new text back (embedded font + /ToUnicode).
+  await page.getByRole("button", { name: "Close" }).click();
+  await page.getByTestId("file-input").setInputFiles(saved);
+  await expect(page.getByTestId("element-list")).toContainText("“Zażółć gęślą jaźń”");
+  await expect(page.getByTestId("element-list")).not.toContainText("Hello, PDF editor!");
 });

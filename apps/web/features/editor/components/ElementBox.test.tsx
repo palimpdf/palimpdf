@@ -10,10 +10,18 @@ const viewport = viewportFor(a4, 1); // A4 at 100%: 1 CSS px = 1 point
 function setup(element: PageElement = image, selected = false) {
   const onSelect = vi.fn();
   const onChange = vi.fn();
+  const onEdit = element.type === "text" ? vi.fn() : undefined;
   render(
-    <ElementBox element={element} viewport={viewport} selected={selected} onSelect={onSelect} onChange={onChange} />,
+    <ElementBox
+      element={element}
+      viewport={viewport}
+      selected={selected}
+      onSelect={onSelect}
+      onChange={onChange}
+      onEdit={onEdit}
+    />,
   );
-  return { box: screen.getByTestId(`element-box-${element.id}`), onSelect, onChange };
+  return { box: screen.getByTestId(`element-box-${element.id}`), onSelect, onChange, onEdit };
 }
 
 /** Press on `target`, move by (dx, dy) in two steps, release. */
@@ -81,11 +89,34 @@ describe("ElementBox", () => {
     expect(onChange).toHaveBeenCalledWith({ x: 10, y: 400, width: 240, height: 180 });
   });
 
-  it("text can be selected but not moved (yet)", () => {
+  it("text can be selected but not moved", () => {
     const { box, onSelect, onChange } = setup(text, true);
     drag(box, box, 100, 50);
     expect(onSelect).toHaveBeenCalled();
     expect(onChange).not.toHaveBeenCalled();
     expect(screen.queryByTestId("resize-handle-p0-txt0-se")).not.toBeInTheDocument();
+  });
+
+  it("a click on a text line starts editing where it was clicked; a drag does not", () => {
+    const { box, onEdit } = setup(text);
+    box.getBoundingClientRect = () => ({ left: 72, top: 69, width: 104, height: 17 }) as DOMRect;
+    fireEvent.pointerDown(box, { button: 0, pointerId: 1, clientX: 100, clientY: 75 });
+    fireEvent.pointerUp(box, { pointerId: 1, clientX: 101, clientY: 75 });
+    expect(onEdit).toHaveBeenCalledExactlyOnceWith({ x: 29, y: 6 });
+
+    drag(box, box, 100, 50);
+    expect(onEdit).toHaveBeenCalledTimes(1);
+  });
+
+  it("Enter on a focused text line starts editing with the caret at the end", () => {
+    const { box, onEdit } = setup(text);
+    fireEvent.keyDown(box, { key: "Enter" });
+    expect(onEdit).toHaveBeenCalledWith(null);
+    expect(box).toHaveAttribute("title", "Click to edit");
+  });
+
+  it("images can't be edited as text", () => {
+    const { box } = setup(image);
+    expect(box).not.toHaveAttribute("title");
   });
 });

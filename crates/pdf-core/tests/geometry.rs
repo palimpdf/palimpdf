@@ -1,4 +1,4 @@
-//! TASK 01 — page geometry against real fixture files.
+//! Page geometry against real fixture files.
 //! `fixtures/pdfs/geometry.pdf`:
 //!   - `/Pages` node: `/MediaBox [0 0 612 792]`, `/Rotate 90` (inherited by both pages)
 //!   - page 0: only `/CropBox [36 36 576 756]`

@@ -12,7 +12,7 @@ vi.mock("@/lib/core", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/core")>()),
   core: () => fakeCore,
 }));
-vi.mock("@/features/viewer", () => ({ openPdfJs: vi.fn(async () => {}) }));
+vi.mock("@/features/viewer", () => ({ openPdfJs: vi.fn(async () => ({})), whenDrawn: vi.fn(async () => {}) }));
 vi.mock("@/lib/logger", () => ({ logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() } }));
 
 const move = (x: number): Edit => ({
@@ -80,5 +80,41 @@ describe("useLivePreview", () => {
     renderHook(() => useLivePreview());
     act(() => useEditor.getState().addEdit(move(1)));
     await waitFor(() => expect(useEditor.getState().notice).toBeNull());
+  });
+
+  it("editing: nothing happens until the text changes", async () => {
+    renderHook(() => useLivePreview());
+    act(() => useEditor.getState().startEditing("p0-txt0", { x: 10, y: 5 }));
+    await act(async () => {});
+    expect(fakeCore.apply).not.toHaveBeenCalled();
+    expect(useEditor.getState().editing?.phase).toBe("opening");
+  });
+
+  it("editing: hides the changed line, then shows the saved text — the editor follows the page", async () => {
+    renderHook(() => useLivePreview());
+    act(() => useEditor.getState().startEditing("p0-txt0", { x: 10, y: 5 }));
+    act(() => useEditor.getState().markDirty("p0-txt0"));
+    const hidden: Edit = { type: "editText", elementId: "p0-txt0", spans: [{ text: "", style: 0 }] };
+    await waitFor(() => expect(fakeCore.apply).toHaveBeenLastCalledWith([hidden]));
+    await waitFor(() => expect(useEditor.getState().editing?.phase).toBe("open"));
+
+    const saved: Edit = { type: "editText", elementId: "p0-txt0", spans: [{ text: "New", style: 0 }] };
+    act(() => {
+      useEditor.getState().addEdit(saved);
+      useEditor.getState().stopEditing();
+    });
+    expect(useEditor.getState().editing?.phase).toBe("closing"); // until the page shows "New"
+    await waitFor(() => expect(fakeCore.apply).toHaveBeenLastCalledWith([saved]));
+    await waitFor(() => expect(useEditor.getState().editing).toBeNull());
+  });
+
+  it("editing never gets stuck when the preview fails", async () => {
+    fakeCore.apply.mockRejectedValue({ code: "WRITE_FAILED", message: "x" });
+    renderHook(() => useLivePreview());
+    act(() => useEditor.getState().startEditing("p0-txt0"));
+    act(() => useEditor.getState().markDirty("p0-txt0"));
+    await waitFor(() => expect(useEditor.getState().editing?.phase).toBe("open"));
+    act(() => useEditor.getState().stopEditing());
+    await waitFor(() => expect(useEditor.getState().editing).toBeNull());
   });
 });

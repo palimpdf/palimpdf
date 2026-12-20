@@ -27,6 +27,11 @@ pub enum PdfError {
 
     #[error("feature not implemented yet: {0}")]
     NotImplemented(&'static str),
+
+    /// New text has a character no available font can show. (Which one is document
+    /// content — never put it in the message.)
+    #[error("the new text has a character that can't be shown with the available fonts")]
+    UnsupportedText,
 }
 
 impl PdfError {
@@ -40,6 +45,7 @@ impl PdfError {
             PdfError::Write(_) => "WRITE_FAILED",
             PdfError::InvalidEdit(_) => "INVALID_EDIT",
             PdfError::NotImplemented(_) => "NOT_IMPLEMENTED",
+            PdfError::UnsupportedText => "UNSUPPORTED_TEXT",
         }
     }
 }
